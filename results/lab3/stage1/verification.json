@@ -1,0 +1,76 @@
+{
+  "stage": "lab3-stage1-bounded-executor",
+  "environment": {
+    "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "school_lab": "1.1.0",
+    "pytest": "9.1.1",
+    "plugin": "1.0.0"
+  },
+  "tests": {
+    "passed": 686,
+    "previous_tests": 613,
+    "new_tests": 73,
+    "duration_seconds": 13.2,
+    "command": "python -B -X utf8 -m pytest -q -p no:cacheprovider",
+    "output": "tests.txt"
+  },
+  "target_package_import_verified": true,
+  "target_plugin_import_verified": true,
+  "existing_cli_commands": [
+    "analyze",
+    "benchmark",
+    "compare",
+    "evaluate",
+    "import"
+  ],
+  "lab2_regression": {
+    "command": "python -B -X utf8 -m school_lab.cli evaluate --data data/lab2 --output TEMP_DIR --seed 42",
+    "exit_code": 0,
+    "identical_files": {
+      "metrics.json": true,
+      "pair_results.jsonl": true,
+      "error_analysis.json": true
+    },
+    "artifact_sha256": {
+      "metrics.json": "896747a3d6f19e0d0d72112d974fbe55b7b2480796c7ad11c85111580c365d70",
+      "pair_results.jsonl": "c3b4486d88de9976b70ec61f86cf8888eb967b312f004b9968baa9799bdaec6f",
+      "error_analysis.json": "6f86ca2c17a95cdcb32de2228efe8820ba9547d3275f078f49b0ad061528011b"
+    }
+  },
+  "job_modules_sha256": {
+    "job_adapters.py": "75ece217d3ec17b1a55eba97b10ac217a72ea5af6264e87d19afa9ba62a40fc6",
+    "job_executor.py": "da2adcc182c9b872b780c087ee49efe00a032101ac14b0c20dcf9c007bcf598a",
+    "job_models.py": "deb3d5ef8bd3a6c0353df6ac10b1df2c8ca18deea4e7bc1ba0ef4505c35e2d44",
+    "job_repository.py": "ff95e5ccc741b3e98780e5bf6ac5664c55a575737f63777186e61a246d0f0aa7"
+  },
+  "checks": [
+    "20_jobs_limit_3",
+    "queue_full_keeps_submission",
+    "pending_cancel",
+    "running_cancel",
+    "timeout",
+    "collect_errors",
+    "spawn_cleanup",
+    "event_loop_responsive",
+    "idempotency_repeat_and_conflict",
+    "new_attempt_keeps_history",
+    "immutable_source_and_context",
+    "report_hashes_and_evidence",
+    "atomic_in_memory_rollback",
+    "pending_cancel_write_failure_retains_queue"
+  ],
+  "storage": "in_memory",
+  "persistence_available": false,
+  "new_job_cli_available": false,
+  "concurrency_benchmarks_available": false,
+  "preservation": {
+    "previous_source_files_unchanged": 23,
+    "previous_test_files_unchanged": 24,
+    "previous_data_and_results_unchanged": true,
+    "previous_documentation_sections_unchanged": true,
+    "ai_usage_unchanged": true,
+    "git_head_unchanged": true,
+    "git_index_unchanged": true
+  }
+}
