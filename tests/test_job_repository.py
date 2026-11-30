@@ -1,6 +1,10 @@
-"""Контракт истории в памяти, неизменяемость и атомарное завершение."""
+"""Одинаковый контракт истории в памяти и SQLite, атомарность и перезапуск."""
 
+import asyncio
 import json
+import sqlite3
+import subprocess
+import sys
 from dataclasses import asdict, replace
 from datetime import datetime
 
@@ -8,17 +12,20 @@ import pytest
 
 from school_lab.analyzers import LengthAnalyzer
 from school_lab.hashing import stable_hash, submission_hash
+from school_lab.job_executor import JobExecutor
 from school_lab.job_models import JobError, JobOptions
-from school_lab.job_repository import InMemoryJobRepository
+from school_lab.job_repository import InMemoryJobRepository, SQLiteJobRepository
 from school_lab.models import Assignment, Evidence, Finding
 from school_lab.parsing import parse_submission
 from school_lab.reports import AnalysisContext, validate_report
 
 
-@pytest.fixture
-def repository():
-    """Вход: нет; выход: открытое хранилище в памяти, закрываемое после теста."""
-    with InMemoryJobRepository() as value:
+@pytest.fixture(params=["memory", "sqlite"])
+def repository(request, temp_dir):
+    """Вход: выбранный backend; выход: открытый репозиторий, закрываемый после теста."""
+    value = (InMemoryJobRepository() if request.param == "memory"
+             else SQLiteJobRepository(temp_dir / "history.sqlite3"))
+    with value:
         yield value
 
 
@@ -235,7 +242,7 @@ def test_report_must_match_hashes_recorded_when_job_was_queued(repository, sampl
 
 
 def test_write_failure_rolls_back_report_and_status(repository, sample, monkeypatch):
-    """Сбой после записи отчёта не оставляет частичного результата в памяти."""
+    """Сбой после записи отчёта не оставляет частичного результата ни в одном backend."""
     job, _ = create(repository, sample)
     running = repository.start(job.job_id)
     report = LengthAnalyzer().analyze(*sample)
@@ -254,6 +261,117 @@ def test_write_failure_rolls_back_report_and_status(repository, sample, monkeypa
     monkeypatch.setattr(repository, "_put_job", original)
     assert repository.complete_success(job.job_id, report).status == "succeeded"
 
+
+def test_sqlite_transaction_rolls_back_after_real_database_error(temp_dir, sample):
+    """Триггер SQLite отклоняет UPDATE успеха после INSERT отчёта в той же транзакции."""
+    with SQLiteJobRepository(temp_dir / "rollback.sqlite3") as repository:
+        job, _ = create(repository, sample)
+        running = repository.start(job.job_id)
+        report = LengthAnalyzer().analyze(*sample)
+        repository.connection.executescript("""
+            CREATE TRIGGER reject_success BEFORE UPDATE OF status ON jobs
+            WHEN NEW.status = 'succeeded'
+            BEGIN SELECT RAISE(ABORT, 'controlled storage failure'); END;
+        """)
+        with pytest.raises(sqlite3.IntegrityError, match="controlled storage failure"):
+            repository.complete_success(job.job_id, report)
+        assert not repository.connection.in_transaction
+        assert repository.get_job(job.job_id) == running
+        assert repository.get_report(job.job_id) is None
+        assert repository.connection.execute("SELECT count(*) FROM reports").fetchone()[0] == 0
+        repository.connection.execute("DROP TRIGGER reject_success")
+        assert repository.complete_success(job.job_id, report).status == "succeeded"
+
+
+def test_interrupt_policy_keeps_history_and_never_resumes(repository, sample):
+    pending, _ = create(repository, sample, "pending")
+    running, _ = create(repository, sample, "running")
+    repository.start(running.job_id)
+    done, _ = create(repository, sample, "done")
+    repository.start(done.job_id)
+    report = LengthAnalyzer().analyze(*sample)
+    succeeded = repository.complete_success(done.job_id, report)
+    interrupted = repository.interrupt_unfinished()
+    assert interrupted == [pending.job_id, running.job_id]
+    for identifier in interrupted:
+        job = repository.get_job(identifier)
+        assert job.status == "failed" and job.error_code == "interrupted" and job.finished_at
+        assert repository.get_report(identifier) is None
+    assert repository.get_job(done.job_id) == succeeded
+    assert repository.get_report(done.job_id) == report
+    assert repository.interrupt_unfinished() == []
+    repeated, created = create(repository, sample, "pending")
+    assert not created and repeated.status == "failed"
+
+
+def test_sqlite_reopen_and_new_process_read_exact_saved_history(temp_dir, sample):
+    path = temp_dir / "restart.sqlite3"
+    with SQLiteJobRepository(path) as repository:
+        job, _ = create(repository, sample)
+        repository.start(job.job_id)
+        report = LengthAnalyzer().analyze(*sample)
+        finished = repository.complete_success(job.job_id, report)
+        pending, _ = create(repository, sample, "left-pending")
+    with SQLiteJobRepository(path) as reopened:
+        assert reopened.get_submission(job.submission_id) == sample[0]
+        assert reopened.get_job(job.job_id) == finished
+        assert reopened.get_report(job.job_id) == report
+        assert reopened.get_job(pending.job_id) == pending
+        assert reopened.interrupt_unfinished() == [pending.job_id]
+        interrupted = reopened.get_job(pending.job_id)
+    program = """
+import json,sys
+from dataclasses import asdict
+from pathlib import Path
+from school_lab.job_repository import SQLiteJobRepository
+with SQLiteJobRepository(Path(sys.argv[1])) as repository:
+    print(json.dumps({'job':repository.get_job(sys.argv[2]).to_dict(),
+                      'report':asdict(repository.get_report(sys.argv[2])),
+                      'interrupted':repository.get_job(sys.argv[3]).to_dict()}))
+"""
+    completed = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", "-c", program, str(path), job.job_id, pending.job_id],
+        capture_output=True, cwd=temp_dir,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert not completed.stderr
+    actual = json.loads(completed.stdout)
+    expected = {"job": finished.to_dict(), "report": asdict(report), "interrupted": interrupted.to_dict()}
+    assert actual == json.loads(json.dumps(expected))
+
+
+def test_executor_saves_success_and_failure_in_sqlite(temp_dir, sample):
+    """Реальный исполнитель сохраняет независимые результаты, доступные после закрытия БД."""
+    path = temp_dir / "executor.sqlite3"
+    submission, context = sample
+
+    async def scenario():
+        with SQLiteJobRepository(path) as repository:
+            repository.add_submission(submission)
+            async with JobExecutor(repository, concurrency_limit=2, queue_limit=2) as executor:
+                successful = await executor.submit(
+                    submission.submission_id, "length", context, "success",
+                )
+                failed = await executor.submit(
+                    submission.submission_id, "length", context, "failure", JobOptions(behavior="error"),
+                )
+                await executor.join()
+            assert executor.active_count == executor.pending_count == executor.adapter.active_count == 0
+            saved_success = repository.get_job(successful.job_id)
+            saved_failure = repository.get_job(failed.job_id)
+            report = repository.get_report(successful.job_id)
+            assert saved_success.status == "succeeded"
+            assert saved_failure.status == "failed" and saved_failure.error_code == "adapter_error"
+            assert repository.get_report(failed.job_id) is None
+            validate_report(report, submission, context)
+            return saved_success, saved_failure, report
+
+    successful, failed, report = asyncio.run(scenario())
+    with SQLiteJobRepository(path) as reopened:
+        assert reopened.list_jobs() == [successful, failed]
+        assert reopened.get_report(successful.job_id) == report
+        assert reopened.get_report(failed.job_id) is None
+        assert reopened.get_submission(submission.submission_id) == submission
 
 
 def test_missing_job_and_submission_are_explicit(repository, sample):
