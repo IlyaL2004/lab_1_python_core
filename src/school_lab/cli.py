@@ -8,6 +8,7 @@ from pathlib import Path
 from .application import Application, build_application
 from .comparison_cli import add_commands, run_command
 from .errors import AnalysisFailure, SubmissionError
+from .job_cli import add_job_commands, run_job_command
 from .models import Assignment
 from .parsing import load_assignments, require_string
 from .reports import AnalysisContext
@@ -16,7 +17,7 @@ from .timing import Measurement, timed
 
 
 def create_parser() -> argparse.ArgumentParser:
-    """Описать аргументы приёма, анализа, сравнения, оценки и замеров token/AST.
+    """Описать команды приёма, анализа, истории заданий и сравнения token/AST.
 
     Вход: без аргументов.
     Выход: ArgumentParser; обработка файлов ещё не запускается.
@@ -26,13 +27,14 @@ def create_parser() -> argparse.ArgumentParser:
     parser.set_defaults(plugins=False)
     importer = commands.add_parser("import", help="Импорт файла сдач")
     importer.add_argument("path", type=Path)
-    analyze = commands.add_parser("analyze", help="Импорт и анализ в одном процессе")
-    analyze.add_argument("path", type=Path)
+    analyze = commands.add_parser("analyze", help="Анализ JSONL либо сохранённых сдач")
+    analyze.add_argument("path", type=Path, nargs="?")
     analyze.add_argument("--assignments", type=Path, required=True)
     analyze.add_argument("--analyzer", action="append", dest="analyzers")
     analyze.add_argument("--config-version", default="1")
     analyze.add_argument("--plugins", action="store_true", help="Подключить установленные плагины")
     add_commands(commands)
+    add_job_commands(commands, analyze)
     return parser
 
 
@@ -87,14 +89,21 @@ def analyze_accepted(
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Импортировать сдачи и при необходимости выполнить анализ.
+    """Выполнить команду приёма, анализа, сравнения или чтения истории.
 
     Вход: argv — список аргументов; при None используется командная строка.
     Выход: 0 при успехе, 1 при ошибках записей/анализа, 2 при ошибке источника/настроек.
     Итоги печатаются в stdout, ошибки запуска — в stderr.
     Неверные аргументы argparse завершают запуск через SystemExit(2).
     """
-    args = create_parser().parse_args(argv)
+    parser = create_parser()
+    args = parser.parse_args(argv)
+    if args.command in {"submit", "status", "report"} or (
+        args.command == "analyze" and args.db is not None
+    ):
+        return run_job_command(args)
+    if args.command == "analyze" and args.path is None:
+        parser.error("Для прежнего analyze нужен путь JSONL; для заданий используйте --db")
     if args.command in {"compare", "evaluate", "benchmark"}:
         return run_command(args)
     try:

@@ -1,0 +1,238 @@
+{
+  "stage": "lab3-stage3-persistent-cli",
+  "environment": {
+    "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "school_lab": "1.1.0",
+    "pytest": "9.1.1",
+    "sqlite": "3.51.0"
+  },
+  "tests": {
+    "passed": 732,
+    "lab1_lab2_tests": 613,
+    "lab3_tests": 119,
+    "added_since_stage2": 12,
+    "duration_seconds": 22.38,
+    "command": "python -B -X utf8 -m pytest -q -p no:cacheprovider",
+    "output": "tests.txt"
+  },
+  "target_package_import_verified": true,
+  "target_plugin_import_verified": true,
+  "cli_commands": [
+    "analyze",
+    "benchmark",
+    "compare",
+    "evaluate",
+    "import",
+    "report",
+    "status",
+    "submit"
+  ],
+  "concurrency_benchmarks_available": false,
+  "batch": {
+    "submitted": 20,
+    "duplicates_on_resubmit": 20,
+    "succeeded": 20,
+    "concurrency_limit": 3,
+    "queue_limit": 20,
+    "peak_running": 3,
+    "repeated_batch_runs_no_jobs": true,
+    "changed_identity_conflicts": true
+  },
+  "restart": {
+    "each_cli_call_in_new_process": true,
+    "same_jobs": true,
+    "same_report": true
+  },
+  "mixed_batch": {
+    "statuses": [
+      "succeeded",
+      "failed",
+      "failed"
+    ],
+    "error_codes": [
+      null,
+      "adapter_error",
+      "timeout"
+    ],
+    "error_policy": "collect-errors",
+    "failed_key_not_retried": true,
+    "new_key_increments_attempt": true
+  },
+  "queue_overflow": {
+    "accepted": 1,
+    "rejected_queue_full": 2,
+    "submission_unchanged": true
+  },
+  "interruption": {
+    "read_does_not_change_state": true,
+    "interrupted_on_new_analyze": 2,
+    "automatic_resume": false
+  },
+  "cancellation": {
+    "cli_timer_status": "cancelled",
+    "example_cancelled_started_process": true,
+    "next_job_succeeded": true,
+    "active_processes_after_close": 0,
+    "report_available_in_new_process": true
+  },
+  "read_missing_database_creates_no_file": true,
+  "legacy_analyze": {
+    "submissions": 20,
+    "reports": 40,
+    "errors": 0
+  },
+  "lab2_regression": {
+    "identical_files": {
+      "metrics.json": true,
+      "pair_results.jsonl": true,
+      "error_analysis.json": true
+    },
+    "temporary_output": true
+  },
+  "cli_invocations": [
+    {
+      "command": "submit",
+      "exit_code": 0
+    },
+    {
+      "command": "submit",
+      "exit_code": 0
+    },
+    {
+      "command": "analyze",
+      "exit_code": 0
+    },
+    {
+      "command": "status",
+      "exit_code": 0
+    },
+    {
+      "command": "status",
+      "exit_code": 0
+    },
+    {
+      "command": "report",
+      "exit_code": 0
+    },
+    {
+      "command": "analyze",
+      "exit_code": 0
+    },
+    {
+      "command": "report",
+      "exit_code": 0
+    },
+    {
+      "command": "analyze",
+      "exit_code": 1
+    },
+    {
+      "command": "analyze",
+      "exit_code": 1
+    },
+    {
+      "command": "analyze",
+      "exit_code": 1
+    },
+    {
+      "command": "analyze",
+      "exit_code": 0
+    },
+    {
+      "command": "analyze",
+      "exit_code": 1
+    },
+    {
+      "command": "status",
+      "exit_code": 0
+    },
+    {
+      "command": "status",
+      "exit_code": 0
+    },
+    {
+      "command": "analyze",
+      "exit_code": 1
+    },
+    {
+      "command": "status",
+      "exit_code": 0
+    },
+    {
+      "command": "analyze",
+      "exit_code": 1
+    },
+    {
+      "command": "report",
+      "exit_code": 0
+    },
+    {
+      "command": "status",
+      "exit_code": 2
+    },
+    {
+      "command": "analyze",
+      "exit_code": 0
+    },
+    {
+      "command": "evaluate",
+      "exit_code": 0
+    }
+  ],
+  "source_files_sha256": {
+    "__init__.py": "6d38881259e06b7c4242cc0abbb9da5e1fcc51b49c33377409d2c7d4fca2e7de",
+    "analyzers.py": "e18939d88d1d099edd348e8e47a7d4819128ee3e09e6a70f55d85c279e8e78d6",
+    "application.py": "3a9717a244f36512f1dd2cc6db63c45e860d6fcd8ca0971f858f8750fc1fc980",
+    "benchmarking.py": "e894c0fb1b4f1a87c51515bbad6ec74760ed407837fed330aaefe5cec4625a5b",
+    "cli.py": "fc06133001eb5e8a52c856106758140dd55955315f9feaeadbea9c4000be6fcb",
+    "comparison_cli.py": "d6db6dc7cbd92f25db7a7ee97fa6998fa2bc6d818f0908cfb2226309d68b00c6",
+    "errors.py": "2ca57f323b9f3baaa2ade08c1f25351319425d31515f66f8ed7c211f9f0ad80c",
+    "evaluation.py": "6a20a589af60ea4cde41704a9ade80c64eeeaf31b296389c7611b374783bcc41",
+    "experiments.py": "89de75a0a6cf07f5a3e5e0c85ca8dacdb9a8d84d5bef5e1c136769ca0edaeec8",
+    "features.py": "8a847f60f39449a30735baf4e43fdc56536f0e5e7fecb2e65a13c1e77e315fc4",
+    "hashing.py": "00f557e4055a0c5dfa825e4e53a9942c8d41351d3fad883eb9078a378f972658",
+    "job_adapters.py": "75ece217d3ec17b1a55eba97b10ac217a72ea5af6264e87d19afa9ba62a40fc6",
+    "job_cli.py": "05822e3059e09e906f5a8909f1d6795957bcb006e7b580b8194b604cd0ecdcba",
+    "job_executor.py": "da2adcc182c9b872b780c087ee49efe00a032101ac14b0c20dcf9c007bcf598a",
+    "job_models.py": "deb3d5ef8bd3a6c0353df6ac10b1df2c8ca18deea4e7bc1ba0ef4505c35e2d44",
+    "job_repository.py": "dda9a189f29057f163779583de15c7a7f5aa01dc037a3963f726ef9e23d809bf",
+    "models.py": "9074b3dc65d31ac3929698ecc7d0b3da8c15df24d240134c2a5af9641620473f",
+    "parsing.py": "c6eab3ad44004e92f912533d5748d7fb58016ba55395b0bcc14613d50df0f4f0",
+    "pipeline.py": "bc27a8ac9d547880c56e4757574d4691650fd412c7619152123515e58a857077",
+    "plugins.py": "50802336288b77569cd4fac24dff9cf2fcbd74cc5ee466a009865ac0ebf67b7a",
+    "reports.py": "601588d6ccb372191d7225e1fd0d7ef3f34c453796455605935c77eba63abeb2",
+    "repositories.py": "1482e2437003723a26d04afce6a18c8e8802dddb8e1430a13d5b7355069894c7",
+    "services.py": "50c91e1d1310e28abaa63f4505e66970a6ee1e349c46bf64337d34501952288d",
+    "similarity.py": "5c96046dd393df4d101a0575fdf7806ab3c0f8be30e4b168f1584130df96fa4b",
+    "similarity_models.py": "e5b3251ecbb4ae4bf2748f509b44af25eb34cb576ec3128c0a8dc7e0bb990408",
+    "source_text.py": "bed95217cef19e41f46eb93c02f5110442782b3d698721914a31fa604aeaa8e4",
+    "sources.py": "34dfa945e7857711abb3ef400fe71b11ad4b8bb05481f404de0c76b1a6282f48",
+    "timing.py": "ac2bc494fc3973c70aadae7cb83be0eb9ae8da901eb2d28d2a5acf210b43d2fc"
+  },
+  "input_files_sha256": {
+    "submissions.jsonl": "eb962690b9633b45adebc5d297c7bc10647b61e88980f4224334f5666a0155c9",
+    "assignments.json": "46d25ce50a2db1c4fffa189caaa5cb179d2c072678690b1de404382816af6b3c",
+    "jobs.json": "bb9c179da499d7a304a787766166b354e2ceb02a6edaf034f6bb3e766ef055cc"
+  },
+  "sqlite_owner_policy": "one analyze owner per database; analyze marks prior unfinished jobs interrupted",
+  "data_generator_reproduces_input_files": true,
+  "new_functions_have_docstrings": true,
+  "preservation": {
+    "changed_existing_files": [
+      "README.md",
+      "REPORT.md",
+      "docs/API.md",
+      "src/school_lab/cli.py"
+    ],
+    "previous_lab1_lab2_source_except_cli_unchanged": true,
+    "previous_tests_data_results_unchanged": true,
+    "stage1_stage2_runtime_and_artifacts_unchanged": true,
+    "previous_lab1_lab2_documentation_sections_unchanged": true,
+    "ai_usage_unchanged": true,
+    "git_head_unchanged": true,
+    "git_index_unchanged": true,
+    "sqlite_database_files_ignored": true,
+    "diff_check_passed": true
+  }
+}

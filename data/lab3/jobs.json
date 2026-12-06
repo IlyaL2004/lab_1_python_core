@@ -1,0 +1,142 @@
+[
+  {
+    "submission_id": "lab3-001",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-001",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-002",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-002",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-003",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-003",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-004",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-004",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-005",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-005",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-006",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-006",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-007",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-007",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-008",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-008",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-009",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-009",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-010",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-010",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-011",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-011",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-012",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-012",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-013",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-013",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-014",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-014",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-015",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-015",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-016",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-016",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-017",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-017",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-018",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-018",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-019",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-019",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  },
+  {
+    "submission_id": "lab3-020",
+    "analyzer_id": "length",
+    "idempotency_key": "demo-020",
+    "behavior": "delay",
+    "delay_seconds": 0.05
+  }
+]
