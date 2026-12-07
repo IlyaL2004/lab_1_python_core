@@ -1,0 +1,1053 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "batch": {
+    "schema_version": 1,
+    "jobs": [
+      {
+        "job_id": "78e12402-7433-422f-881f-d092cfb7304f",
+        "submission_id": "lab3-001",
+        "submission_hash": "f11eb888ab5982186f38ce6a23d4d5b1f7061715f5ad7368983675ef27056405",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-001",
+        "created_at": "2026-12-06T20:39:33.576105+00:00",
+        "updated_at": "2026-12-06T20:39:33.974185+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:33.628923+00:00",
+        "finished_at": "2026-12-06T20:39:33.974185+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "c2a651e2-cb8c-4d1a-bd5c-2b59c6d24ec1",
+        "submission_id": "lab3-002",
+        "submission_hash": "eae4c856416632798d0effb1280b2f0292c5c5e6326078f36f1f7642b8e61acc",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-002",
+        "created_at": "2026-12-06T20:39:33.578811+00:00",
+        "updated_at": "2026-12-06T20:39:33.982330+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:33.639651+00:00",
+        "finished_at": "2026-12-06T20:39:33.982330+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "028a8ace-4b0e-4bc8-b008-b83628e4364a",
+        "submission_id": "lab3-003",
+        "submission_hash": "0354873f1cf35ff4732e7361e42bb01758480eee69a522eb02cabf7e5dee2e2e",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-003",
+        "created_at": "2026-12-06T20:39:33.581474+00:00",
+        "updated_at": "2026-12-06T20:39:33.989489+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:33.649456+00:00",
+        "finished_at": "2026-12-06T20:39:33.989489+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "fe3e6f7d-9221-4129-aad4-71263b0e64ff",
+        "submission_id": "lab3-004",
+        "submission_hash": "2eb77728186f0a13a10eea4d836f91f76ac6b27ed66fe1897380d1937c801520",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-004",
+        "created_at": "2026-12-06T20:39:33.584396+00:00",
+        "updated_at": "2026-12-06T20:39:34.334148+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:33.991565+00:00",
+        "finished_at": "2026-12-06T20:39:34.334148+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "0644b89b-228b-4197-a5b6-1d5778a8a4cf",
+        "submission_id": "lab3-005",
+        "submission_hash": "fddd03890290cc7af05978be1c5726eb91e10bb0ceac1488becd6abc2d70396e",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-005",
+        "created_at": "2026-12-06T20:39:33.587625+00:00",
+        "updated_at": "2026-12-06T20:39:34.350569+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:34.000596+00:00",
+        "finished_at": "2026-12-06T20:39:34.350569+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "2ee188e1-becb-4899-aee9-7bbed9e9d468",
+        "submission_id": "lab3-006",
+        "submission_hash": "39f0365b5e6efe65f5b3ec362551325aecd0227b9bcd8dcf77cfe2670a9d4615",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-006",
+        "created_at": "2026-12-06T20:39:33.590441+00:00",
+        "updated_at": "2026-12-06T20:39:34.357054+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:34.009286+00:00",
+        "finished_at": "2026-12-06T20:39:34.357054+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "08f191ec-04df-423a-9045-8f8221b2d6ee",
+        "submission_id": "lab3-007",
+        "submission_hash": "6e59142e07bd110db319ee183b58402ffe6dc8d8133e40af8d7825ab5e17d3b6",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-007",
+        "created_at": "2026-12-06T20:39:33.592398+00:00",
+        "updated_at": "2026-12-06T20:39:34.675903+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:34.337540+00:00",
+        "finished_at": "2026-12-06T20:39:34.675903+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "c42f68ff-187a-4b4c-97d3-ed730ec7e425",
+        "submission_id": "lab3-008",
+        "submission_hash": "3e466bb6634b712b4e8ccfbfd1a35b1f3001d74de785ba0e624aae6ea18a78fb",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-008",
+        "created_at": "2026-12-06T20:39:33.595149+00:00",
+        "updated_at": "2026-12-06T20:39:34.688295+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:34.359314+00:00",
+        "finished_at": "2026-12-06T20:39:34.688295+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "e0b8070c-c005-4b26-9b35-4a53f0603f89",
+        "submission_id": "lab3-009",
+        "submission_hash": "279f637484942608a6b877b7d0e24a55cbf6e1be2c9229187c6964b97fac2732",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-009",
+        "created_at": "2026-12-06T20:39:33.598088+00:00",
+        "updated_at": "2026-12-06T20:39:34.694487+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:34.366667+00:00",
+        "finished_at": "2026-12-06T20:39:34.694487+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "35b3be83-ecb6-4a98-b5c5-4194e1861761",
+        "submission_id": "lab3-010",
+        "submission_hash": "9e680a3f8f274441991d4ffdafc3842149a5005ac9c4f4eec4df4e73ea1286c7",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-010",
+        "created_at": "2026-12-06T20:39:33.601245+00:00",
+        "updated_at": "2026-12-06T20:39:35.065414+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:34.679480+00:00",
+        "finished_at": "2026-12-06T20:39:35.065414+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "303330fa-fe57-449f-add9-69db1af6e8b5",
+        "submission_id": "lab3-011",
+        "submission_hash": "909a79025b684b1a983f2695bfdd6f56cd9ab9b8549dc21b848c0f7cb71ac71c",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-011",
+        "created_at": "2026-12-06T20:39:33.603916+00:00",
+        "updated_at": "2026-12-06T20:39:35.092962+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:34.696535+00:00",
+        "finished_at": "2026-12-06T20:39:35.092962+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "ed6cc5fa-ae5a-4659-9851-ca52c0227bc6",
+        "submission_id": "lab3-012",
+        "submission_hash": "80577b69478bb3cbc549ac6474d33e4cdcabf56739b0ee6e07da07f66dc6dbf9",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-012",
+        "created_at": "2026-12-06T20:39:33.606913+00:00",
+        "updated_at": "2026-12-06T20:39:35.099494+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:34.704824+00:00",
+        "finished_at": "2026-12-06T20:39:35.099494+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "ef39e1a2-fe81-420d-9ff4-430e34eff245",
+        "submission_id": "lab3-013",
+        "submission_hash": "808891d2c0a4cf4a1f755431e5e03b65d0c8fca4029ffe64344fb73c06748a02",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-013",
+        "created_at": "2026-12-06T20:39:33.609705+00:00",
+        "updated_at": "2026-12-06T20:39:35.406433+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:35.069685+00:00",
+        "finished_at": "2026-12-06T20:39:35.406433+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "9e117dad-ecba-44f5-a6fb-c3f58039af59",
+        "submission_id": "lab3-014",
+        "submission_hash": "22c5db82d08ea1764b149fb549bf461eec0e353bbac943ad3c4750263269d1b4",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-014",
+        "created_at": "2026-12-06T20:39:33.612555+00:00",
+        "updated_at": "2026-12-06T20:39:35.436948+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:35.101515+00:00",
+        "finished_at": "2026-12-06T20:39:35.436948+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "2ce00e0f-83a9-4bee-b8bd-ef17a3ff74b7",
+        "submission_id": "lab3-015",
+        "submission_hash": "56e379df13629bc9a1bee33f4cc47981e06ec6ba5b8936364a2420eb676bec70",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-015",
+        "created_at": "2026-12-06T20:39:33.615025+00:00",
+        "updated_at": "2026-12-06T20:39:35.443383+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:35.109665+00:00",
+        "finished_at": "2026-12-06T20:39:35.443383+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "fea41e3c-3acd-4551-8482-a4d5a1d39a83",
+        "submission_id": "lab3-016",
+        "submission_hash": "9df280e057cd6f7db7bfb585e405f30cc37bdc1fc815aa59ba73f5d3d51eac1e",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-016",
+        "created_at": "2026-12-06T20:39:33.617572+00:00",
+        "updated_at": "2026-12-06T20:39:35.747245+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:35.410021+00:00",
+        "finished_at": "2026-12-06T20:39:35.747245+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "5976aadd-a8c3-4625-a2bb-9150988d08b1",
+        "submission_id": "lab3-017",
+        "submission_hash": "1942d2fb4a2ac780d033251ad914f16f28635301c6336ee25cb3162793388f21",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-017",
+        "created_at": "2026-12-06T20:39:33.619785+00:00",
+        "updated_at": "2026-12-06T20:39:35.777751+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:35.445596+00:00",
+        "finished_at": "2026-12-06T20:39:35.777751+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "c0d4a45b-7280-43fd-a9a6-6c2fb5e2a0fa",
+        "submission_id": "lab3-018",
+        "submission_hash": "b192aea36ca8c5d1e21dc880a53ef8a87acc2d80b9ea02d1b7a369605725073f",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-018",
+        "created_at": "2026-12-06T20:39:33.622027+00:00",
+        "updated_at": "2026-12-06T20:39:35.784182+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:35.449970+00:00",
+        "finished_at": "2026-12-06T20:39:35.784182+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "9a9446ef-cb28-4466-8ad3-e0e20e8fec43",
+        "submission_id": "lab3-019",
+        "submission_hash": "5ec0fe0385057618c8e551662b64b856054d74a856f2886ad796cc02a1955dec",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-019",
+        "created_at": "2026-12-06T20:39:33.624411+00:00",
+        "updated_at": "2026-12-06T20:39:36.057551+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:35.750147+00:00",
+        "finished_at": "2026-12-06T20:39:36.057551+00:00",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "job_id": "da1bcb8e-f655-486a-bbf9-5ade338f1864",
+        "submission_id": "lab3-020",
+        "submission_hash": "b7bff4d4705ad8f811037127b21c8b1a5f67e6f9d31ca0114d95fc41690dee4d",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 1,
+        "idempotency_key": "demo-020",
+        "created_at": "2026-12-06T20:39:33.626865+00:00",
+        "updated_at": "2026-12-06T20:39:36.089004+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "delay",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:35.786303+00:00",
+        "finished_at": "2026-12-06T20:39:36.089004+00:00",
+        "error_code": null,
+        "error_message": null
+      }
+    ],
+    "rejected": [],
+    "interrupted_job_ids": [],
+    "concurrency_limit": 3,
+    "queue_limit": 20,
+    "peak_running": 3,
+    "error_policy": "collect-errors"
+  },
+  "saved_report": {
+    "report_id": "bf26ebc8-51c7-4f62-8875-3f9897623f0d",
+    "submission_id": "lab3-001",
+    "submission_hash": "f11eb888ab5982186f38ce6a23d4d5b1f7061715f5ad7368983675ef27056405",
+    "analyzer_id": "length",
+    "analyzer_version": "1.1",
+    "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+    "findings": [
+      {
+        "kind": "rubric_feedback",
+        "score": null,
+        "evidence": [
+          {
+            "submission_id": "lab3-001",
+            "field": "text",
+            "start_line": 1,
+            "end_line": 1
+          },
+          {
+            "submission_id": "lab3-001",
+            "field": "code",
+            "start_line": 1,
+            "end_line": 1
+          },
+          {
+            "submission_id": "lab3-001",
+            "field": "code",
+            "start_line": 2,
+            "end_line": 2
+          },
+          {
+            "submission_id": "lab3-001",
+            "field": "code",
+            "start_line": 3,
+            "end_line": 3
+          },
+          {
+            "submission_id": "lab3-001",
+            "field": "code",
+            "start_line": 4,
+            "end_line": 4
+          },
+          {
+            "submission_id": "lab3-001",
+            "field": "code",
+            "start_line": 5,
+            "end_line": 5
+          },
+          {
+            "submission_id": "lab3-001",
+            "field": "code",
+            "start_line": 6,
+            "end_line": 6
+          }
+        ],
+        "explanation": "Непустые строки: text=1, code=6. Длина не оценивает корректность решения."
+      }
+    ],
+    "created_at": "2026-12-06T20:39:33.959529+00:00",
+    "review_required": false
+  },
+  "same_key_returns_original_jobs": true,
+  "history_read_in_new_process": true,
+  "all_20_sources_unchanged": true,
+  "conflict": [
+    {
+      "request_no": 1,
+      "idempotency_key": "demo-001",
+      "code": "conflict",
+      "message": "Ключ запуска уже связан с другим запросом"
+    }
+  ],
+  "failed_attempt": {
+    "job_id": "c075cde4-673e-4ccc-822c-70090bb4a5a8",
+    "submission_id": "lab3-001",
+    "submission_hash": "f11eb888ab5982186f38ce6a23d4d5b1f7061715f5ad7368983675ef27056405",
+    "analyzer_id": "length",
+    "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+    "status": "failed",
+    "attempt_no": 2,
+    "idempotency_key": "failed",
+    "created_at": "2026-12-06T20:39:37.418774+00:00",
+    "updated_at": "2026-12-06T20:39:37.688274+00:00",
+    "context": {
+      "assignment": {
+        "assignment_id": "sum-squares",
+        "allowed_template": "",
+        "requirements": [
+          "Сумма квадратов положительных элементов"
+        ]
+      },
+      "mode": "baseline",
+      "config_version": "1"
+    },
+    "options": {
+      "timeout_seconds": 5.0,
+      "behavior": "error",
+      "delay_seconds": 0.05,
+      "cpu_iterations": 1,
+      "plugins": false
+    },
+    "started_at": "2026-12-06T20:39:37.422741+00:00",
+    "finished_at": "2026-12-06T20:39:37.688274+00:00",
+    "error_code": "adapter_error",
+    "error_message": "RuntimeError: Управляемая ошибка адаптера"
+  },
+  "retry_attempt": {
+    "job_id": "3b50ffec-a581-4ffd-baf3-a92f14b66b7f",
+    "submission_id": "lab3-001",
+    "submission_hash": "f11eb888ab5982186f38ce6a23d4d5b1f7061715f5ad7368983675ef27056405",
+    "analyzer_id": "length",
+    "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+    "status": "succeeded",
+    "attempt_no": 3,
+    "idempotency_key": "retry",
+    "created_at": "2026-12-06T20:39:38.207692+00:00",
+    "updated_at": "2026-12-06T20:39:38.469478+00:00",
+    "context": {
+      "assignment": {
+        "assignment_id": "sum-squares",
+        "allowed_template": "",
+        "requirements": [
+          "Сумма квадратов положительных элементов"
+        ]
+      },
+      "mode": "baseline",
+      "config_version": "1"
+    },
+    "options": {
+      "timeout_seconds": 5.0,
+      "behavior": "normal",
+      "delay_seconds": 0.05,
+      "cpu_iterations": 1,
+      "plugins": false
+    },
+    "started_at": "2026-12-06T20:39:38.211401+00:00",
+    "finished_at": "2026-12-06T20:39:38.469478+00:00",
+    "error_code": null,
+    "error_message": null
+  },
+  "timeout": {
+    "job_id": "2a565649-cd33-42ec-8b3c-10066d2d0356",
+    "submission_id": "lab3-001",
+    "submission_hash": "f11eb888ab5982186f38ce6a23d4d5b1f7061715f5ad7368983675ef27056405",
+    "analyzer_id": "length",
+    "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+    "status": "failed",
+    "attempt_no": 4,
+    "idempotency_key": "timeout",
+    "created_at": "2026-12-06T20:39:38.735719+00:00",
+    "updated_at": "2026-12-06T20:39:39.060836+00:00",
+    "context": {
+      "assignment": {
+        "assignment_id": "sum-squares",
+        "allowed_template": "",
+        "requirements": [
+          "Сумма квадратов положительных элементов"
+        ]
+      },
+      "mode": "baseline",
+      "config_version": "1"
+    },
+    "options": {
+      "timeout_seconds": 0.3,
+      "behavior": "hang",
+      "delay_seconds": 0.05,
+      "cpu_iterations": 1,
+      "plugins": false
+    },
+    "started_at": "2026-12-06T20:39:38.739353+00:00",
+    "finished_at": "2026-12-06T20:39:39.060836+00:00",
+    "error_code": "timeout",
+    "error_message": "Превышен тайм-аут задания"
+  },
+  "queue_overflow": {
+    "schema_version": 1,
+    "jobs": [
+      {
+        "job_id": "44e8de44-08df-4178-9d79-4c61f14ba752",
+        "submission_id": "lab3-001",
+        "submission_hash": "f11eb888ab5982186f38ce6a23d4d5b1f7061715f5ad7368983675ef27056405",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "succeeded",
+        "attempt_no": 5,
+        "idempotency_key": "queue-1",
+        "created_at": "2026-12-06T20:39:39.339698+00:00",
+        "updated_at": "2026-12-06T20:39:39.628831+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "normal",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:39.344842+00:00",
+        "finished_at": "2026-12-06T20:39:39.628831+00:00",
+        "error_code": null,
+        "error_message": null
+      }
+    ],
+    "rejected": [
+      {
+        "request_no": 2,
+        "idempotency_key": "queue-2",
+        "code": "queue_full",
+        "message": "Очередь заполнена"
+      },
+      {
+        "request_no": 3,
+        "idempotency_key": "queue-3",
+        "code": "queue_full",
+        "message": "Очередь заполнена"
+      }
+    ],
+    "interrupted_job_ids": [],
+    "concurrency_limit": 3,
+    "queue_limit": 1,
+    "peak_running": 1,
+    "error_policy": "collect-errors"
+  },
+  "interrupted": {
+    "schema_version": 1,
+    "jobs": [
+      {
+        "job_id": "590c96e2-d8ab-423f-9eb9-d998f986e584",
+        "submission_id": "lab3-001",
+        "submission_hash": "f11eb888ab5982186f38ce6a23d4d5b1f7061715f5ad7368983675ef27056405",
+        "analyzer_id": "length",
+        "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+        "status": "failed",
+        "attempt_no": 6,
+        "idempotency_key": "interrupted",
+        "created_at": "2026-12-06T20:39:39.658853+00:00",
+        "updated_at": "2026-12-06T20:39:39.895505+00:00",
+        "context": {
+          "assignment": {
+            "assignment_id": "sum-squares",
+            "allowed_template": "",
+            "requirements": [
+              "Сумма квадратов положительных элементов"
+            ]
+          },
+          "mode": "baseline",
+          "config_version": "1"
+        },
+        "options": {
+          "timeout_seconds": 5.0,
+          "behavior": "normal",
+          "delay_seconds": 0.05,
+          "cpu_iterations": 1,
+          "plugins": false
+        },
+        "started_at": "2026-12-06T20:39:39.661210+00:00",
+        "finished_at": "2026-12-06T20:39:39.895505+00:00",
+        "error_code": "interrupted",
+        "error_message": "Предыдущий запуск не завершил попытку"
+      }
+    ],
+    "rejected": [],
+    "interrupted_job_ids": [
+      "590c96e2-d8ab-423f-9eb9-d998f986e584"
+    ],
+    "concurrency_limit": 3,
+    "queue_limit": 20,
+    "peak_running": 0,
+    "error_policy": "collect-errors"
+  },
+  "cancellation": {
+    "cancelled_job": {
+      "job_id": "ec4b35e7-b76a-40cf-b32b-a76240b77a12",
+      "submission_id": "lab3-001",
+      "submission_hash": "f11eb888ab5982186f38ce6a23d4d5b1f7061715f5ad7368983675ef27056405",
+      "analyzer_id": "length",
+      "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+      "status": "cancelled",
+      "attempt_no": 1,
+      "idempotency_key": "cancel-c95a79cb-9439-490c-8e5c-d4648d8a3447",
+      "created_at": "2026-12-06T20:39:40.132588+00:00",
+      "updated_at": "2026-12-06T20:39:40.346614+00:00",
+      "context": {
+        "assignment": {
+          "assignment_id": "sum-squares",
+          "allowed_template": "",
+          "requirements": [
+            "Сумма квадратов положительных элементов"
+          ]
+        },
+        "mode": "baseline",
+        "config_version": "1"
+      },
+      "options": {
+        "timeout_seconds": 30,
+        "behavior": "hang",
+        "delay_seconds": 0.05,
+        "cpu_iterations": 1,
+        "plugins": false
+      },
+      "started_at": "2026-12-06T20:39:40.134850+00:00",
+      "finished_at": "2026-12-06T20:39:40.346614+00:00",
+      "error_code": "cancelled",
+      "error_message": "Отменено во время выполнения"
+    },
+    "successful_job": {
+      "job_id": "ef60c8e8-418b-410f-8486-1cc02a91ae5f",
+      "submission_id": "lab3-001",
+      "submission_hash": "f11eb888ab5982186f38ce6a23d4d5b1f7061715f5ad7368983675ef27056405",
+      "analyzer_id": "length",
+      "config_hash": "d95e871beb9f863937d6e60759318f8da16aab8effce530b405e428552730a0e",
+      "status": "succeeded",
+      "attempt_no": 2,
+      "idempotency_key": "success-f77da485-e513-4623-b7f3-82d8739f7e01",
+      "created_at": "2026-12-06T20:39:40.350661+00:00",
+      "updated_at": "2026-12-06T20:39:40.576715+00:00",
+      "context": {
+        "assignment": {
+          "assignment_id": "sum-squares",
+          "allowed_template": "",
+          "requirements": [
+            "Сумма квадратов положительных элементов"
+          ]
+        },
+        "mode": "baseline",
+        "config_version": "1"
+      },
+      "options": {
+        "timeout_seconds": 5.0,
+        "behavior": "normal",
+        "delay_seconds": 0.05,
+        "cpu_iterations": 1,
+        "plugins": false
+      },
+      "started_at": "2026-12-06T20:39:40.352369+00:00",
+      "finished_at": "2026-12-06T20:39:40.576715+00:00",
+      "error_code": null,
+      "error_message": null
+    },
+    "report_id": "ebbf452e-b4fe-4203-b7ea-3f1b66cbee15",
+    "active_processes_after_close": 0
+  },
+  "rollback": {
+    "failure": "controlled storage failure",
+    "status_after_rollback": "running",
+    "reports_after_rollback": 0,
+    "final_status": "succeeded",
+    "reopened_report_id": "7c2372a7-4d40-417f-8243-b584e429bce7"
+  }
+}

@@ -1,10 +1,10 @@
 # Входные и выходные данные
 
-API завершённой ЛР1 сохраняется. Ниже добавлены функции ЛР2 по основному Python Core; архив документации ЛР1 находится в [lab1/API.md](lab1/API.md). Версия пакета — 1.1.0, формат `Submission` — версия 1.
+API завершённых ЛР1 и ЛР2 сохраняется. Ниже описаны интерфейсы ЛР3 по основному Python Core; архив документации ЛР1 находится в [lab1/API.md](lab1/API.md). Версия пакета — 1.2.0, формат `Submission` — версия 1.
 
 ## ЛР3: модели и сохранённая история
 
-Интерфейсы выполнения и хранения доступны из Python и через CLI. `SQLiteJobRepository` сохраняет историю между запусками через тот же контракт, что и репозиторий в памяти. Третий этап добавляет `submit`, `analyze --db`, `status`, `report`. `Submission`, `AnalysisContext` и `AnalysisReport` сохраняют прежние форматы; версия пакета остаётся 1.1.0.
+Интерфейсы выполнения и хранения доступны из Python и через CLI. `SQLiteJobRepository` сохраняет историю между запусками через тот же контракт, что и репозиторий в памяти. Доступны `submit`, `analyze --db`, `status`, `report`, а также отдельный опыт `jobs-benchmark`. `Submission`, `AnalysisContext` и `AnalysisReport` сохраняют прежние форматы; версия пакета — 1.2.0.
 
 | Модель или метод | Вход | Выход |
 |---|---|---|
@@ -94,6 +94,7 @@ API завершённой ЛР1 сохраняется. Ниже добавле
 | `analyze --db DB --assignments PATH --batch PATH` | Непустой JSON-список запросов | Такой же JSON итогов пакета |
 | `status [JOB_ID] --db DB` | ID попытки либо только БД | Одна попытка либо `{"jobs": [...]}` со всей историей |
 | `report JOB_ID --db DB` | ID попытки и БД | Сохранённый отчёт; без отчёта — `report_unavailable`, без job — `not_found` |
+| `jobs-benchmark` | Пути данных/результатов и параметры нагрузки, перечисленные ниже | JSON измерений в stdout и `execution_benchmark.json` в выходном каталоге |
 | `job_cli.submit_file(repository, path)` | SQLite-репозиторий и JSONL | Словарь принятых/повторных ID и ошибок строк |
 | `await job_cli.analyze_jobs(args, repository)` | Настройки CLI и открытый репозиторий | Словарь итогов пакета после выполнения и освобождения ресурсов |
 | `job_cli.run_job_command(args)` | Разобранные аргументы новой команды | Код 0/1/2, JSON в stdout либо stderr |
@@ -112,7 +113,35 @@ JSON результата печатается в stdout с ASCII-экранир
 
 Пример отмены ждёт событие `adapter.started` из настоящего дочернего процесса. После отмены он выполняет успешную попытку и закрывает ресурсы; `active_processes_after_close` равен нулю. Новые ключи создаются при каждом запуске примера. Его успешный результат можно открыть отдельной командой `report`, передав `successful_job.job_id` и тот же `--db`.
 
-Проверка этапа: `./.venv/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider`. Текущие протоколы — `results/lab3/stage3/tests.txt` и `results/lab3/stage3/verification.json`; исторические результаты остаются в `stage1/` и `stage2/`. Измерения моделей конкурентности ещё не добавлены.
+## ЛР3: измерения и сквозная проверка
+
+| Интерфейс | Вход | Выход |
+|---|---|---|
+| `job_benchmarking.BenchmarkItem(submission, analyzer_id, context, options)` | `Submission`, имя анализатора, `AnalysisContext`, `JobOptions` | Неизменяемый вход одного измеряемого анализа, пригодный для передачи процессу |
+| `job_benchmarking.run_job_benchmarks(corpus_path, assignments_path, output_dir, *, records=20, concurrency_limit=3, repeats=3, delay_seconds=0.05, cpu_iterations=40, seed=42)` | JSONL сдач, файл заданий, каталог и параметры нагрузки | Словарь измерений и UTF-8 файл `execution_benchmark.json` |
+| `scripts/verify_lab3.py` | Необязательный `--output`, по умолчанию `results/lab3` | `verification.json`, краткий JSON в stdout; временные базы закрыты и удалены |
+
+Параметры CLI `jobs-benchmark`: `--data data/lab3`, `--output results/lab3`, `--records 20`, `--concurrency-limit 3`, `--repeats 3`, `--delay 0.05`, `--cpu-iterations 40`, `--seed 42`. Каталог `--data` должен содержать `submissions.jsonl` и `assignments.json`; `jobs.json` не читается. Размер нагрузки, лимит и CPU-повторы — положительные целые, `repeats` — целое не меньше 3, `seed` — целое. Задержка конечная и неотрицательная. Неверные параметры функции вызывают `ValueError` до записи результатов.
+
+Из не более первых 32 образцов генератор `random.Random(seed)` выбирает фиксированную нагрузку с новыми ID. Подготовка идёт до замеров. `io_delay` сравнивает последовательный запуск с потоками для задержки перед `length`; `cpu_ast` сравнивает последовательный запуск с процессами `spawn` для повторного извлечения AST-признаков. Во всех режимах одного сравнения входы одинаковы. Пулы закрываются до остановки таймера. Синхронный код анализаторов вызывается напрямую; очередь и тайм-ауты `JobExecutor`, отдельный процесс на каждый job и SQLite здесь не измеряются.
+
+Результат содержит `environment`, `seed`, параметры, хеши входов/исходников/нагрузки, выбранные ID и список `comparisons`. Для каждого режима записаны `runs`, `wall_seconds_median`, `throughput_median`, `errors_per_run`, `semantic_sha256`. В повторе находятся `completed`, `succeeded`, `failed`, `errors`, `report_processing_errors`, `wall_seconds`, `throughput`.
+
+Throughput равен `completed / wall_seconds` и включает завершившиеся ошибки. Исключения анализатора входят в `failed` и список `errors` с типом, кодом и описанием. Корректный отчёт с `processing_error` входит в `succeeded` и отдельно в `report_processing_errors`. Политика `collect-errors` сохраняет остальные результаты после ошибки одной работы. Проверка равенства сравнивает весь список результатов и все поля отчётов, кроме `report_id` и `created_at`; несовпадение между повторами или режимами вызывает `AssertionError`. Требования к ускорению нет.
+
+Wall time включает создание/закрытие пула, передачу данных, анализ и преобразование отчётов в словари. Время генерации нагрузки и записи `execution_benchmark.json` не входит. Артефакт обновляется при повторном запуске в тот же каталог; хеши, среда и параметры позволяют сопоставить результаты.
+
+`scripts/verify_lab3.py` выполняет команды CLI отдельными процессами на временных базах: проверяет пакет из 20 работ с лимитом 3, историю, ключи, неизменность сдач, ошибки, тайм-аут, переполнение, прерванные попытки, rollback и отмену работающего анализа. Сохранённый отчёт повторно читается новым процессом. Ошибка проверки вызывает `AssertionError`; успешный запуск сохраняет полный `verification.json` в `--output`.
+
+Команды проверки из корня проекта в Git Bash:
+
+```bash
+./.venv/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider
+./.venv/Scripts/python.exe -X utf8 scripts/verify_lab3.py --output results/lab3
+./.venv/Scripts/python.exe -X utf8 -m school_lab.cli jobs-benchmark --data data/lab3 --output results/lab3 --records 20 --concurrency-limit 3 --repeats 3 --delay 0.05 --cpu-iterations 40 --seed 42
+```
+
+Итоговые протоколы находятся в `results/lab3/tests.txt`, `verification.json`, `execution_benchmark.json`, `compatibility.json`. Проверки прежних этапов остаются в `results/lab3/stage1/`, `stage2/`, `stage3/`.
 
 ## ЛР2 поток, происхождение и разметка
 

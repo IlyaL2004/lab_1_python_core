@@ -10,6 +10,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .errors import AnalysisFailure, SubmissionError
+from .job_benchmarking import run_job_benchmarks
 from .job_executor import JobExecutor
 from .job_models import JobError, JobOptions
 from .job_repository import SQLiteJobRepository
@@ -39,6 +40,15 @@ def add_job_commands(commands: argparse._SubParsersAction, analyze: argparse.Arg
     analyze.add_argument("--delay", type=float, default=0.05)
     analyze.add_argument("--cpu-iterations", type=int, default=1)
     analyze.add_argument("--cancel-after", type=float, help="Отменить пакет через указанное число секунд")
+    benchmark = commands.add_parser("jobs-benchmark", help="Сравнить последовательный режим, потоки и процессы")
+    benchmark.add_argument("--data", type=Path, default=Path("data/lab3"))
+    benchmark.add_argument("--output", type=Path, default=Path("results/lab3"))
+    benchmark.add_argument("--records", type=int, default=20)
+    benchmark.add_argument("--concurrency-limit", type=int, default=3)
+    benchmark.add_argument("--repeats", type=int, default=3)
+    benchmark.add_argument("--delay", type=float, default=0.05)
+    benchmark.add_argument("--cpu-iterations", type=int, default=40)
+    benchmark.add_argument("--seed", type=int, default=42)
 
 
 def submit_file(repository: SQLiteJobRepository, path: Path) -> dict:
@@ -154,29 +164,36 @@ def run_job_command(args: argparse.Namespace) -> int:
     2 — ошибка запуска, файла, конфигурации или хранилища.
     """
     try:
-        if args.command in {"status", "report"} and not args.db.is_file():
-            raise FileNotFoundError(f"База данных не найдена: {args.db}")
-        with SQLiteJobRepository(args.db) as repository:
-            if args.command == "submit":
-                result = submit_file(repository, args.path)
-            elif args.command == "analyze":
-                result = asyncio.run(analyze_jobs(args, repository))
-            elif args.command == "status":
-                if args.job_id is None:
-                    result = {"jobs": [job.to_dict() for job in repository.list_jobs()]}
+        if args.command == "jobs-benchmark":
+            result = run_job_benchmarks(
+                args.data / "submissions.jsonl", args.data / "assignments.json", args.output,
+                records=args.records, concurrency_limit=args.concurrency_limit, repeats=args.repeats,
+                delay_seconds=args.delay, cpu_iterations=args.cpu_iterations, seed=args.seed,
+            )
+        else:
+            if args.command in {"status", "report"} and not args.db.is_file():
+                raise FileNotFoundError(f"База данных не найдена: {args.db}")
+            with SQLiteJobRepository(args.db) as repository:
+                if args.command == "submit":
+                    result = submit_file(repository, args.path)
+                elif args.command == "analyze":
+                    result = asyncio.run(analyze_jobs(args, repository))
+                elif args.command == "status":
+                    if args.job_id is None:
+                        result = {"jobs": [job.to_dict() for job in repository.list_jobs()]}
+                    else:
+                        job = repository.get_job(args.job_id)
+                        if job is None:
+                            raise JobError("not_found", "Задание не найдено")
+                        result = job.to_dict()
                 else:
                     job = repository.get_job(args.job_id)
                     if job is None:
                         raise JobError("not_found", "Задание не найдено")
-                    result = job.to_dict()
-            else:
-                job = repository.get_job(args.job_id)
-                if job is None:
-                    raise JobError("not_found", "Задание не найдено")
-                report = repository.get_report(args.job_id)
-                if report is None:
-                    raise JobError("report_unavailable", f"Отчёт отсутствует; статус {job.status}")
-                result = asdict(report)
+                    report = repository.get_report(args.job_id)
+                    if report is None:
+                        raise JobError("report_unavailable", f"Отчёт отсутствует; статус {job.status}")
+                    result = asdict(report)
         print(json.dumps(result, ensure_ascii=True, allow_nan=False))
         if args.command == "submit":
             return 1 if result["errors"] else 0

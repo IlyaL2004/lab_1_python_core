@@ -98,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = create_parser()
     args = parser.parse_args(argv)
-    if args.command in {"submit", "status", "report"} or (
+    if args.command in {"submit", "status", "report", "jobs-benchmark"} or (
         args.command == "analyze" and args.db is not None
     ):
         return run_job_command(args)

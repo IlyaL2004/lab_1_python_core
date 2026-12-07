@@ -1,0 +1,338 @@
+{
+  "schema_version": 1,
+  "environment": {
+    "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+    "implementation": "CPython",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "school_lab": "1.2.0",
+    "process_start_method": "spawn"
+  },
+  "seed": 42,
+  "records": 20,
+  "concurrency_limit": 3,
+  "repeats": 3,
+  "corpus_sha256": "eb962690b9633b45adebc5d297c7bc10647b61e88980f4224334f5666a0155c9",
+  "assignments_sha256": "46d25ce50a2db1c4fffa189caaa5cb179d2c072678690b1de404382816af6b3c",
+  "source_files_sha256": {
+    "__init__.py": "00a701bf7168bc0d0bde4bbe678ce6eb8c461fad8ef7d538b953007e101578ac",
+    "analyzers.py": "e18939d88d1d099edd348e8e47a7d4819128ee3e09e6a70f55d85c279e8e78d6",
+    "application.py": "3a9717a244f36512f1dd2cc6db63c45e860d6fcd8ca0971f858f8750fc1fc980",
+    "benchmarking.py": "e894c0fb1b4f1a87c51515bbad6ec74760ed407837fed330aaefe5cec4625a5b",
+    "cli.py": "ab176ea1be90819cbf4cc9969be2bf6870f85af328f5b2b66829ca8c6f5e5262",
+    "comparison_cli.py": "d6db6dc7cbd92f25db7a7ee97fa6998fa2bc6d818f0908cfb2226309d68b00c6",
+    "errors.py": "2ca57f323b9f3baaa2ade08c1f25351319425d31515f66f8ed7c211f9f0ad80c",
+    "evaluation.py": "6a20a589af60ea4cde41704a9ade80c64eeeaf31b296389c7611b374783bcc41",
+    "experiments.py": "89de75a0a6cf07f5a3e5e0c85ca8dacdb9a8d84d5bef5e1c136769ca0edaeec8",
+    "features.py": "8a847f60f39449a30735baf4e43fdc56536f0e5e7fecb2e65a13c1e77e315fc4",
+    "hashing.py": "00f557e4055a0c5dfa825e4e53a9942c8d41351d3fad883eb9078a378f972658",
+    "job_adapters.py": "75ece217d3ec17b1a55eba97b10ac217a72ea5af6264e87d19afa9ba62a40fc6",
+    "job_benchmarking.py": "b7f46a2b54873c64b7ffee9111e3d3686f8431eeea32431ffb7d80ff55014a22",
+    "job_cli.py": "ba3a0004998a4e7fe3c54826ce662729a4f0f2e26668b67c06a86fa264bb66ec",
+    "job_executor.py": "da2adcc182c9b872b780c087ee49efe00a032101ac14b0c20dcf9c007bcf598a",
+    "job_models.py": "deb3d5ef8bd3a6c0353df6ac10b1df2c8ca18deea4e7bc1ba0ef4505c35e2d44",
+    "job_repository.py": "dda9a189f29057f163779583de15c7a7f5aa01dc037a3963f726ef9e23d809bf",
+    "models.py": "9074b3dc65d31ac3929698ecc7d0b3da8c15df24d240134c2a5af9641620473f",
+    "parsing.py": "c6eab3ad44004e92f912533d5748d7fb58016ba55395b0bcc14613d50df0f4f0",
+    "pipeline.py": "bc27a8ac9d547880c56e4757574d4691650fd412c7619152123515e58a857077",
+    "plugins.py": "50802336288b77569cd4fac24dff9cf2fcbd74cc5ee466a009865ac0ebf67b7a",
+    "reports.py": "601588d6ccb372191d7225e1fd0d7ef3f34c453796455605935c77eba63abeb2",
+    "repositories.py": "1482e2437003723a26d04afce6a18c8e8802dddb8e1430a13d5b7355069894c7",
+    "services.py": "50c91e1d1310e28abaa63f4505e66970a6ee1e349c46bf64337d34501952288d",
+    "similarity.py": "5c96046dd393df4d101a0575fdf7806ab3c0f8be30e4b168f1584130df96fa4b",
+    "similarity_models.py": "e5b3251ecbb4ae4bf2748f509b44af25eb34cb576ec3128c0a8dc7e0bb990408",
+    "source_text.py": "bed95217cef19e41f46eb93c02f5110442782b3d698721914a31fa604aeaa8e4",
+    "sources.py": "34dfa945e7857711abb3ef400fe71b11ad4b8bb05481f404de0c76b1a6282f48",
+    "timing.py": "ac2bc494fc3973c70aadae7cb83be0eb9ae8da901eb2d28d2a5acf210b43d2fc"
+  },
+  "source_sha256": "af9c15b38f254355d7b7efdee8bda06b50104c740f463f6da38c92ae245311ae",
+  "workload": {
+    "synthetic": true,
+    "example_ids": [
+      "lab3-001",
+      "lab3-002",
+      "lab3-003",
+      "lab3-004",
+      "lab3-005",
+      "lab3-006",
+      "lab3-007",
+      "lab3-008",
+      "lab3-009",
+      "lab3-010",
+      "lab3-011",
+      "lab3-012",
+      "lab3-013",
+      "lab3-014",
+      "lab3-015",
+      "lab3-016",
+      "lab3-017",
+      "lab3-018",
+      "lab3-019",
+      "lab3-020"
+    ],
+    "selected_source_ids": [
+      "lab3-004",
+      "lab3-001",
+      "lab3-009",
+      "lab3-008",
+      "lab3-008",
+      "lab3-005",
+      "lab3-004",
+      "lab3-018",
+      "lab3-003",
+      "lab3-019",
+      "lab3-014",
+      "lab3-002",
+      "lab3-001",
+      "lab3-003",
+      "lab3-007",
+      "lab3-008",
+      "lab3-017",
+      "lab3-020",
+      "lab3-001",
+      "lab3-018"
+    ],
+    "submission_ids": [
+      "job-load-0000",
+      "job-load-0001",
+      "job-load-0002",
+      "job-load-0003",
+      "job-load-0004",
+      "job-load-0005",
+      "job-load-0006",
+      "job-load-0007",
+      "job-load-0008",
+      "job-load-0009",
+      "job-load-0010",
+      "job-load-0011",
+      "job-load-0012",
+      "job-load-0013",
+      "job-load-0014",
+      "job-load-0015",
+      "job-load-0016",
+      "job-load-0017",
+      "job-load-0018",
+      "job-load-0019"
+    ],
+    "sha256": "edf702b94f20a78259beb6cd5f7c1ccdc66b14e5d1c1f587984a6ac0e2120f54",
+    "generation_measured": false
+  },
+  "measurement": {
+    "wall_time": "perf_counter; включает создание/закрытие executor и передачу данных процессам",
+    "throughput": "Число завершившихся заданий, включая ошибки, делённое на wall time",
+    "io_model": "Управляемая задержка перед синхронным length-анализатором",
+    "cpu_model": "Повторное извлечение AST-признаков без выполнения исходного кода",
+    "failure_policy": "collect-errors; провал одного анализатора сохраняется рядом с остальными результатами",
+    "report_processing_errors": "Число полученных отчётов с processing_error; отдельно от исключений адаптера",
+    "equality": "Все поля отчётов, кроме report_id и created_at; все ошибки и порядок результатов",
+    "storage_measured": false,
+    "limitations": "Фиксированная синтетическая нагрузка; ускорение зависит от размера задачи и запуска процессов"
+  },
+  "comparisons": [
+    {
+      "name": "io_delay",
+      "analyzer_id": "length",
+      "options": {
+        "timeout_seconds": 5.0,
+        "behavior": "delay",
+        "delay_seconds": 0.05,
+        "cpu_iterations": 1,
+        "plugins": false
+      },
+      "sequential": {
+        "mode": "sequential",
+        "workers": 1,
+        "runs": [
+          {
+            "wall_seconds": 1.0146977994590998,
+            "throughput": 19.710301934882786,
+            "completed": 20,
+            "succeeded": 20,
+            "failed": 0,
+            "errors": [],
+            "report_processing_errors": 0,
+            "semantic_sha256": "566cca88185cc0c64c70e2af549a88964552a875075a601b7a0ffa5e93bfb8de"
+          },
+          {
+            "wall_seconds": 1.0139987003058195,
+            "throughput": 19.72389115880331,
+            "completed": 20,
+            "succeeded": 20,
+            "failed": 0,
+            "errors": [],
+            "report_processing_errors": 0,
+            "semantic_sha256": "566cca88185cc0c64c70e2af549a88964552a875075a601b7a0ffa5e93bfb8de"
+          },
+          {
+            "wall_seconds": 1.0129093993455172,
+            "throughput": 19.745102585604233,
+            "completed": 20,
+            "succeeded": 20,
+            "failed": 0,
+            "errors": [],
+            "report_processing_errors": 0,
+            "semantic_sha256": "566cca88185cc0c64c70e2af549a88964552a875075a601b7a0ffa5e93bfb8de"
+          }
+        ],
+        "wall_seconds_median": 1.0139987003058195,
+        "throughput_median": 19.72389115880331,
+        "errors_per_run": [
+          0,
+          0,
+          0
+        ],
+        "semantic_sha256": "566cca88185cc0c64c70e2af549a88964552a875075a601b7a0ffa5e93bfb8de"
+      },
+      "concurrent": {
+        "mode": "threads",
+        "workers": 3,
+        "runs": [
+          {
+            "wall_seconds": 0.35628180019557476,
+            "throughput": 56.13534002865525,
+            "completed": 20,
+            "succeeded": 20,
+            "failed": 0,
+            "errors": [],
+            "report_processing_errors": 0,
+            "semantic_sha256": "566cca88185cc0c64c70e2af549a88964552a875075a601b7a0ffa5e93bfb8de"
+          },
+          {
+            "wall_seconds": 0.3550243992358446,
+            "throughput": 56.33415630882849,
+            "completed": 20,
+            "succeeded": 20,
+            "failed": 0,
+            "errors": [],
+            "report_processing_errors": 0,
+            "semantic_sha256": "566cca88185cc0c64c70e2af549a88964552a875075a601b7a0ffa5e93bfb8de"
+          },
+          {
+            "wall_seconds": 0.35637390054762363,
+            "throughput": 56.12083255610724,
+            "completed": 20,
+            "succeeded": 20,
+            "failed": 0,
+            "errors": [],
+            "report_processing_errors": 0,
+            "semantic_sha256": "566cca88185cc0c64c70e2af549a88964552a875075a601b7a0ffa5e93bfb8de"
+          }
+        ],
+        "wall_seconds_median": 0.35628180019557476,
+        "throughput_median": 56.13534002865525,
+        "errors_per_run": [
+          0,
+          0,
+          0
+        ],
+        "semantic_sha256": "566cca88185cc0c64c70e2af549a88964552a875075a601b7a0ffa5e93bfb8de"
+      },
+      "semantic_results_equal": true,
+      "wall_speedup": 2.8460580915140836
+    },
+    {
+      "name": "cpu_ast",
+      "analyzer_id": "ast-features",
+      "options": {
+        "timeout_seconds": 5.0,
+        "behavior": "normal",
+        "delay_seconds": 0.05,
+        "cpu_iterations": 40,
+        "plugins": false
+      },
+      "sequential": {
+        "mode": "sequential",
+        "workers": 1,
+        "runs": [
+          {
+            "wall_seconds": 0.33461719937622547,
+            "throughput": 59.76979078565858,
+            "completed": 20,
+            "succeeded": 20,
+            "failed": 0,
+            "errors": [],
+            "report_processing_errors": 0,
+            "semantic_sha256": "ce41e042a97cdced5aed92570060a9b496754de8a5ec13a37025910ddb674290"
+          },
+          {
+            "wall_seconds": 0.30439459905028343,
+            "throughput": 65.70418812423202,
+            "completed": 20,
+            "succeeded": 20,
+            "failed": 0,
+            "errors": [],
+            "report_processing_errors": 0,
+            "semantic_sha256": "ce41e042a97cdced5aed92570060a9b496754de8a5ec13a37025910ddb674290"
+          },
+          {
+            "wall_seconds": 0.31137700006365776,
+            "throughput": 64.23081986116897,
+            "completed": 20,
+            "succeeded": 20,
+            "failed": 0,
+            "errors": [],
+            "report_processing_errors": 0,
+            "semantic_sha256": "ce41e042a97cdced5aed92570060a9b496754de8a5ec13a37025910ddb674290"
+          }
+        ],
+        "wall_seconds_median": 0.31137700006365776,
+        "throughput_median": 64.23081986116897,
+        "errors_per_run": [
+          0,
+          0,
+          0
+        ],
+        "semantic_sha256": "ce41e042a97cdced5aed92570060a9b496754de8a5ec13a37025910ddb674290"
+      },
+      "concurrent": {
+        "mode": "processes",
+        "workers": 3,
+        "runs": [
+          {
+            "wall_seconds": 0.43502140045166016,
+            "throughput": 45.97474970021024,
+            "completed": 20,
+            "succeeded": 20,
+            "failed": 0,
+            "errors": [],
+            "report_processing_errors": 0,
+            "semantic_sha256": "ce41e042a97cdced5aed92570060a9b496754de8a5ec13a37025910ddb674290"
+          },
+          {
+            "wall_seconds": 0.44353000074625015,
+            "throughput": 45.092778315670884,
+            "completed": 20,
+            "succeeded": 20,
+            "failed": 0,
+            "errors": [],
+            "report_processing_errors": 0,
+            "semantic_sha256": "ce41e042a97cdced5aed92570060a9b496754de8a5ec13a37025910ddb674290"
+          },
+          {
+            "wall_seconds": 0.4177625011652708,
+            "throughput": 47.874091006765134,
+            "completed": 20,
+            "succeeded": 20,
+            "failed": 0,
+            "errors": [],
+            "report_processing_errors": 0,
+            "semantic_sha256": "ce41e042a97cdced5aed92570060a9b496754de8a5ec13a37025910ddb674290"
+          }
+        ],
+        "wall_seconds_median": 0.43502140045166016,
+        "throughput_median": 45.97474970021024,
+        "errors_per_run": [
+          0,
+          0,
+          0
+        ],
+        "semantic_sha256": "ce41e042a97cdced5aed92570060a9b496754de8a5ec13a37025910ddb674290"
+      },
+      "semantic_results_equal": true,
+      "wall_speedup": 0.7157739820164506
+    }
+  ],
+  "artifacts": [
+    "execution_benchmark.json"
+  ]
+}
