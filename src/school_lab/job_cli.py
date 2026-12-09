@@ -116,6 +116,16 @@ async def analyze_jobs(args: argparse.Namespace, repository: SQLiteJobRepository
     """
     requests = _requests(args)
     assignments = load_assignments(args.assignments)
+    # Прежний исполнитель не должен прерывать задания надёжного режима.
+    connection = getattr(repository, "connection", None)
+    if connection is not None and connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='reliable_jobs'"
+    ).fetchone():
+        if connection.execute(
+            "SELECT 1 FROM reliable_jobs r JOIN jobs j ON j.job_id=r.job_id "
+            "WHERE j.status IN ('pending','running') LIMIT 1"
+        ).fetchone():
+            raise JobError("configuration_error", "База содержит незавершённые задания надёжного режима")
     job_ids, rejected = [], []
     executor = JobExecutor(repository, concurrency_limit=args.concurrency_limit, queue_limit=args.queue_limit)
     recovered = repository.interrupt_unfinished()

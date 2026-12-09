@@ -1,0 +1,22 @@
+[
+  {
+    "submission_id": "release-001",
+    "analyzer_id": "length",
+    "idempotency_key": "release-demo-1"
+  },
+  {
+    "submission_id": "release-002",
+    "analyzer_id": "faulty-permanent",
+    "idempotency_key": "release-demo-2"
+  },
+  {
+    "submission_id": "release-003",
+    "analyzer_id": "faulty-transient",
+    "idempotency_key": "release-demo-3"
+  },
+  {
+    "submission_id": "release-004",
+    "analyzer_id": "length",
+    "idempotency_key": "release-demo-4"
+  }
+]

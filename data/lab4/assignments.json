@@ -1,0 +1,10 @@
+[
+  {
+    "assignment_id": "sum-positive",
+    "allowed_template": "",
+    "requirements": [
+      "Объяснение алгоритма",
+      "Корректная обработка положительных элементов"
+    ]
+  }
+]

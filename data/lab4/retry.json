@@ -1,0 +1,9 @@
+{
+  "max_attempts": 3,
+  "base_delay_seconds": 0.05,
+  "max_delay_seconds": 1.0,
+  "jitter_seconds": 0.02,
+  "seed": 42,
+  "concurrency_limit": 3,
+  "queue_limit": 20
+}

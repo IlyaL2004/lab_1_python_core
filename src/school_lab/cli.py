@@ -12,6 +12,7 @@ from .job_cli import add_job_commands, run_job_command
 from .models import Assignment
 from .parsing import load_assignments, require_string
 from .reports import AnalysisContext
+from .reliability_cli import COMMANDS, add_reliability_commands, run_reliability_command
 from .sources import ImportSummary, import_file
 from .timing import Measurement, timed
 
@@ -35,6 +36,7 @@ def create_parser() -> argparse.ArgumentParser:
     analyze.add_argument("--plugins", action="store_true", help="Подключить установленные плагины")
     add_commands(commands)
     add_job_commands(commands, analyze)
+    add_reliability_commands(commands)
     return parser
 
 
@@ -98,6 +100,8 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = create_parser()
     args = parser.parse_args(argv)
+    if args.command in COMMANDS:
+        return run_reliability_command(args)
     if args.command in {"submit", "status", "report", "jobs-benchmark"} or (
         args.command == "analyze" and args.db is not None
     ):

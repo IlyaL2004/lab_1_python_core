@@ -92,6 +92,8 @@ class ProcessAnalyzerAdapter:
     active_count показывает число ещё не освобождённых процессов.
     """
 
+    _process_target = staticmethod(_process_entry)
+
     def __init__(self) -> None:
         """Вход: нет. Выход: None; создан контекст spawn без запуска процессов."""
         self._context = multiprocessing.get_context("spawn")
@@ -102,6 +104,14 @@ class ProcessAnalyzerAdapter:
     def active_count(self) -> int:
         """Вход: нет. Выход: число процессов, которыми владеет адаптер."""
         return len(self._processes)
+
+    def _on_started(self, value) -> None:
+        """Вход: сообщение процесса. Выход: None; отмечено начало анализа."""
+        self.started.set()
+
+    def _raise_process_error(self, value) -> None:
+        """Вход: сообщение ошибки. Выход: исключение RuntimeError."""
+        raise RuntimeError(value)
 
     async def run(
         self, submission: Submission, analyzer_id: str,
@@ -116,7 +126,7 @@ class ProcessAnalyzerAdapter:
         """
         receiver, sender = self._context.Pipe(duplex=False)
         process = self._context.Process(
-            target=_process_entry,
+            target=self._process_target,
             args=(sender, submission, analyzer_id, context, options),
         )
         started = False
@@ -132,11 +142,11 @@ class ProcessAnalyzerAdapter:
                     except EOFError as error:
                         raise RuntimeError("Процесс завершился без результата") from error
                     if kind == "started":
-                        self.started.set()
+                        self._on_started(value)
                     elif kind == "result":
                         return value
                     else:
-                        raise RuntimeError(value)
+                        self._raise_process_error(value)
                 elif not process.is_alive():
                     raise RuntimeError(f"Процесс завершился без результата: exitcode={process.exitcode}")
                 await asyncio.sleep(0.01)
