@@ -1,7 +1,9 @@
-"""Команда run: смешанный пакет, повтор ключа и совместимость с analyze."""
+"""Надёжный CLI: смешанный пакет, восстановление, диагностика и старый analyze."""
 
 import json
+import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 
@@ -130,3 +132,94 @@ def test_old_analyze_does_not_interrupt_reliable_jobs(temp_dir, raw_submission, 
         assert repository.list_attempts(job.job_id) == attempts
         assert repository.list_events() == events
         assert repository.get_job_by_key("legacy") is None
+
+
+@pytest.mark.parametrize("point", ["before_save", "after_save"])
+def test_real_cli_crash_and_repeated_recovery_keep_one_report(temp_dir, point):
+    """Настоящая остановка процесса не дублирует отчёт при двух восстановлениях."""
+    script = Path(__file__).resolve().parents[1] / "scripts/verify_lab4.py"
+    result = runpy.run_path(str(script))["crash_case"](temp_dir, point)
+    assert result["crash_point"] == point and result["exit_code"] == 86
+    assert result["canonical_reports"] == 1 and result["acknowledged"]
+    assert result["execution_attempts"] == (2 if point == "before_save" else 1)
+    assert result["repeated_recovery_preserves_report"]
+    database = temp_dir / (point + ".sqlite3")
+    with ReliableRepository(database) as repository:
+        job = repository.list_reliable_jobs()[0]
+        events = repository.list_events()
+        attempts = repository.list_attempts(job.job_id)
+        report = repository.get_report(job.job_id)
+    code, repeated = invoke("recover", "--db", database)
+    assert code == 0 and repeated["peak_running"] == 0
+    with ReliableRepository(database) as repository:
+        assert repository.list_events() == events
+        assert repository.list_attempts(job.job_id) == attempts
+        assert repository.get_report(job.job_id) == report
+        assert repository.is_acknowledged(job.job_id)
+
+
+@pytest.mark.parametrize("command", ["recover", "diagnostics", "events"])
+def test_recovery_and_diagnostics_do_not_create_missing_database(command, temp_dir, capsys):
+    database = temp_dir / "missing.sqlite3"
+    assert main([command, "--db", str(database)]) == 2
+    captured = capsys.readouterr()
+    assert not captured.out and json.loads(captured.err)["code"] == "source_unavailable"
+    assert not database.exists()
+
+
+@pytest.mark.parametrize("command", ["diagnostics", "events"])
+def test_diagnostics_export_matches_safe_database_history(command, temp_dir, raw_submission, capsys):
+    """JSON/JSONL содержит известные поля, без исходника и сырой ошибки."""
+    database = temp_dir / "history.sqlite3"
+    secret = "SECRET_DIAGNOSTICS_MARKER"
+    raw_submission["code"] += "# " + secret + "\n"
+    submission = parse_submission(raw_submission)
+    context = AnalysisContext(Assignment(submission.assignment_id, "", ()))
+    with ReliableRepository(database) as repository:
+        repository.add_submission(submission)
+        job, _ = repository.create_reliable_job(
+            submission.submission_id, "length", context, "diagnostic", JobOptions(),
+            RetryPolicy().to_dict(), "diagnostic-correlation",
+        )
+        repository.start(job.job_id)
+        repository.begin_attempt(job.job_id, "1.1")
+        repository.finish_attempt(job.job_id, 1, "failed", secret, 3)
+        repository.finish(job.job_id, "failed", "adapter_error", "Controlled failure")
+        expected = ({"events": repository.list_events()} if command == "events"
+                    else repository.diagnostics())
+    output = temp_dir / "export" / (command + ".jsonl" if command == "events" else command + ".json")
+    assert main([command, "--db", str(database), "--output", str(output)]) == 0
+    captured = capsys.readouterr()
+    assert not captured.err and json.loads(captured.out) == expected
+    exported = output.read_text(encoding="utf-8")
+    assert secret not in captured.out and secret not in exported
+    if command == "events":
+        assert [json.loads(line) for line in exported.splitlines()] == expected["events"]
+        assert all(set(event) == set(EVENT_FIELDS) for event in expected["events"])
+    else:
+        assert json.loads(exported) == expected
+        assert expected["status_counts"]["failed"] == 1
+        assert expected["attempts"] == 1 and expected["retries"] == 0
+        assert expected["duration_ms"] == {"total": 3, "mean": 3}
+
+
+@pytest.mark.parametrize("command", ["diagnostics", "events"])
+@pytest.mark.parametrize("alias", ["same", "hardlink", "wal", "shm", "journal"])
+def test_export_cannot_overwrite_database_or_sidecar(command, alias, temp_dir, capsys):
+    """Экспорт не изменяет SQLite или её служебные пути даже через жёсткую ссылку."""
+    database = temp_dir / "history.sqlite3"
+    with SQLiteJobRepository(database):
+        pass
+    output = database
+    if alias == "hardlink":
+        output = temp_dir / "alias.json"
+        os.link(database, output)
+    elif alias != "same":
+        output = Path(str(database) + "-" + alias)
+    original = database.read_bytes()
+    assert main([command, "--db", str(database), "--output", str(output)]) == 2
+    captured = capsys.readouterr()
+    assert not captured.out and json.loads(captured.err)["code"] == "configuration_error"
+    assert database.read_bytes() == original
+    if alias not in {"same", "hardlink"}:
+        assert not output.exists()

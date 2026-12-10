@@ -351,3 +351,149 @@ def test_invalid_report_is_permanent(reliable_input):
             assert "PRIVATE-TOKEN" not in json.dumps(repository.list_events())
 
     asyncio.run(scenario())
+
+
+def test_resume_respects_queue_limit_and_persisted_policy(reliable_input):
+    path, submission, context = reliable_input
+    with ReliableRepository(path) as repository:
+        repository.add_submission(submission)
+        jobs = [repository.create_reliable_job(submission.submission_id, "length", context,
+                f"pending-{i}", JobOptions(), RetryPolicy().to_dict(), f"correlation-{i}")[0]
+                for i in range(5)]
+
+    async def scenario():
+        adapter = SequenceAdapter()
+        with ReliableRepository(path) as repository:
+            async with ReliableExecutor(repository, adapter, queue_limit=1, concurrency_limit=2) as executor:
+                restored = await executor.resume()
+                await executor.join()
+                assert len(restored) == 5 and executor.peak_running <= 2
+            assert adapter.calls == 5
+            assert all(repository.get_job(job.job_id).status == "succeeded" for job in jobs)
+
+    asyncio.run(scenario())
+
+
+def test_crash_interruption_consumes_attempt_budget(reliable_input):
+    path, submission, context = reliable_input
+    with ReliableRepository(path) as repository:
+        repository.add_submission(submission)
+        job, _ = repository.create_reliable_job(submission.submission_id, "length", context, "interrupted",
+                    JobOptions(), RetryPolicy(max_attempts=2, base_delay_seconds=0).to_dict(), "correlation")
+        repository.start(job.job_id)
+        repository.begin_attempt(job.job_id, "1.0")
+
+    async def scenario():
+        adapter = SequenceAdapter([ConnectionError()])
+        with ReliableRepository(path) as repository:
+            async with ReliableExecutor(repository, adapter, policy=RetryPolicy(max_attempts=9)) as executor:
+                await executor.resume()
+                await executor.join()
+            attempts = repository.list_attempts(job.job_id)
+            assert [item["status"] for item in attempts] == ["interrupted", "failed"]
+            assert repository.get_job(job.job_id).status == "failed" and adapter.calls == 1
+
+    asyncio.run(scenario())
+
+
+def test_recovery_keeps_permanent_reason_when_last_attempt_used_entire_budget(reliable_input):
+    path, submission, context = reliable_input
+    with ReliableRepository(path) as repository:
+        repository.add_submission(submission)
+        job, _ = repository.create_reliable_job(
+            submission.submission_id, "length", context, "permanent-before-finish", JobOptions(),
+            RetryPolicy(max_attempts=1).to_dict(), "permanent-correlation",
+        )
+        repository.start(job.job_id)
+        repository.begin_attempt(job.job_id, "1.0")
+        repository.finish_attempt(job.job_id, 1, "failed", "invalid_source", 2)
+        history = repository.list_attempts(job.job_id)
+        # Остановка после записи постоянной ошибки, но до завершения внешнего job.
+        assert repository.get_job(job.job_id).status == "running"
+
+    async def scenario():
+        adapter = SequenceAdapter()
+        with ReliableRepository(path) as repository:
+            async with ReliableExecutor(repository, adapter) as executor:
+                await executor.resume()
+                await executor.join()
+            final = repository.get_job(job.job_id)
+            assert final.status == "failed" and final.error_code == "invalid_source"
+            assert adapter.calls == 0
+            assert repository.list_attempts(job.job_id) == history
+            assert repository.get_report(job.job_id) is None
+            assert repository.recover_unfinished()["resumed_job_ids"] == []
+            assert repository.get_job(job.job_id) == final
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("point", ["before_save", "after_save"])
+def test_simulated_crash_recovers_once_and_keeps_canonical_report(reliable_input, point):
+    path, submission, context = reliable_input
+
+    class Crash(BaseException):
+        pass
+
+    def crash_hook(current, job_id):
+        if current == point:
+            raise Crash()
+
+    async def scenario():
+        first = SequenceAdapter()
+        with ReliableRepository(path) as repository:
+            repository.add_submission(submission)
+            async with ReliableExecutor(repository, first, crash_hook=crash_hook,
+                                        policy=RetryPolicy(base_delay_seconds=0)) as executor:
+                job = await executor.submit(submission.submission_id, "length", context, "crash")
+                with pytest.raises(Crash):
+                    await executor.join()
+            original = repository.get_report(job.job_id)
+            assert (original is None) == (point == "before_save")
+            assert not repository.is_acknowledged(job.job_id)
+        second = SequenceAdapter()
+        with ReliableRepository(path) as repository:
+            async with ReliableExecutor(repository, second) as executor:
+                await executor.resume()
+                await executor.join()
+            assert repository.get_job(job.job_id).status == "succeeded"
+            assert repository.is_acknowledged(job.job_id)
+            assert second.calls == (1 if point == "before_save" else 0)
+            final = repository.get_report(job.job_id)
+            assert final is not None
+            if original is not None:
+                assert final == original
+            assert repository.connection.execute("SELECT count(*) FROM reports").fetchone()[0] == 1
+
+    asyncio.run(scenario())
+
+
+def test_resume_waits_for_persisted_retry_deadline(reliable_input):
+    path, submission, context = reliable_input
+    with ReliableRepository(path) as repository:
+        repository.add_submission(submission)
+        job, _ = repository.create_reliable_job(submission.submission_id, "length", context, "saved-delay",
+                    JobOptions(), RetryPolicy(max_attempts=2).to_dict(), "correlation")
+        repository.start(job.job_id)
+        attempt = repository.begin_attempt(job.job_id, "1.1")
+        repository.finish_attempt(job.job_id, attempt["attempt_no"], "failed", "dependency_unavailable",
+                                  1.0, retry_delay_seconds=60)
+        deadline = repository.list_attempts(job.job_id)[0]["next_attempt_at"]
+
+    async def scenario():
+        waits = []
+
+        async def fake_sleep(delay):
+            waits.append(delay)
+
+        adapter = SequenceAdapter()
+        with ReliableRepository(path) as repository:
+            async with ReliableExecutor(repository, adapter, sleep=fake_sleep,
+                                        policy=RetryPolicy(max_attempts=1, base_delay_seconds=0)) as executor:
+                await executor.resume()
+                await executor.join()
+            assert adapter.calls == 1 and len(waits) == 1 and 0 < waits[0] <= 60
+            assert repository.list_attempts(job.job_id)[0]["next_attempt_at"] == deadline
+            assert repository.get_job(job.job_id).status == "succeeded"
+
+    asyncio.run(scenario())

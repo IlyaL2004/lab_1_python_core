@@ -1,4 +1,4 @@
-"""SQLite-журнал исполнений, ограниченных повторов и канонического результата."""
+"""SQLite-журнал исполнений, восстановления и канонического результата."""
 
 import json
 import math
@@ -58,7 +58,7 @@ class ReliableRepository(SQLiteJobRepository):
     """Вход: путь SQLite; выход: прежний репозиторий с добавочными таблицами ЛР4.
 
     Допускается один владелец обработки. Прежние методы и данные ЛР3 сохраняются;
-    отдельный журнал ведётся только для job надёжного режима.
+    восстановление касается только job, зарегистрированных для надёжного режима.
     """
 
     def __init__(self, path: Path) -> None:
@@ -274,6 +274,25 @@ class ReliableRepository(SQLiteJobRepository):
             self._put_job(replace(job, status="succeeded", updated_at=now, finished_at=now))
             return report
 
+    def schedule_retry(self, job_id: str, attempt_no: int, delay_seconds: float) -> dict:
+        """Вход: failed/interrupted исполнение и задержка; выход: запись со сроком.
+
+        Повтор сохраняет первый deadline. Исходный статус, код ошибки и длительность
+        не заменяются; назначение срока добавляет отдельное событие журнала.
+        """
+        delay = _number(delay_seconds, "delay_seconds")
+        with self._transaction():
+            job = self._require_job(job_id)
+            attempt = self._attempt(job_id, attempt_no)
+            if job.status not in {"pending", "running"} or attempt["status"] not in {"failed", "interrupted"}:
+                raise JobError("invalid_state", "Эта попытка не допускает назначения повтора")
+            if attempt["next_attempt_at"] is None:
+                deadline = _deadline(delay)
+                self.connection.execute("""UPDATE execution_attempts SET retry_delay_seconds=?,
+                    next_attempt_at=? WHERE job_id=? AND attempt_no=?""", (delay, deadline, job_id, attempt_no))
+                self._event(job_id, attempt_no, "retry_scheduled", 0.0, None, attempt["analyzer_version"])
+            return self._attempt(job_id, attempt_no)
+
     def _acknowledge(self, job_id: str) -> None:
         """Вход: успешный job; выход: ACK и событие внутри текущей транзакции."""
         job = self._require_job(job_id)
@@ -324,6 +343,43 @@ class ReliableRepository(SQLiteJobRepository):
             last = attempts[-1] if attempts else {"attempt_no": 0, "analyzer_version": "unknown"}
             self._event(job_id, last["attempt_no"], status, 0.0, code, last["analyzer_version"])
             return updated
+
+    def recover_unfinished(self) -> dict:
+        """Вход: нет, прежний владелец остановлен; выход: ID для продолжения/ACK.
+
+        Running-исполнение становится interrupted, outer job — pending. История
+        законченных исполнений и backoff сохраняется. Сохранённый успех лишь ACK.
+        """
+        resumed, acknowledged = [], []
+        with self._transaction():
+            for job in self.list_reliable_jobs():
+                if job.status == "succeeded":
+                    if not self.is_acknowledged(job.job_id):
+                        self._acknowledge(job.job_id)
+                        acknowledged.append(job.job_id)
+                elif job.status in {"pending", "running"}:
+                    attempts = self.list_attempts(job.job_id)
+                    if attempts and attempts[-1]["status"] == "cancelled":
+                        now = _now()
+                        self._put_job(replace(job, status="cancelled", updated_at=now, finished_at=now,
+                                              error_code="cancelled", error_message="Отмена сохранена до остановки"))
+                        self._event(job.job_id, attempts[-1]["attempt_no"], "cancelled", 0.0,
+                                    "cancelled", attempts[-1]["analyzer_version"])
+                        continue
+                    for attempt in attempts:
+                        if attempt["status"] == "running":
+                            self._finish_attempt(job.job_id, attempt["attempt_no"], "interrupted",
+                                                 "interrupted", attempt["duration_ms"])
+                    if job.status == "running":
+                        now = _now()
+                        self._put_job(replace(job, status="pending", updated_at=now, started_at=None,
+                                              finished_at=None, error_code=None, error_message=None))
+                        attempts = self.list_attempts(job.job_id)
+                        last = attempts[-1] if attempts else {"attempt_no": 0, "analyzer_version": "unknown"}
+                        self._event(job.job_id, last["attempt_no"], "recovered", 0.0, None,
+                                    last["analyzer_version"])
+                    resumed.append(job.job_id)
+        return {"resumed_job_ids": resumed, "acknowledged_job_ids": acknowledged}
 
     def list_events(self) -> list[dict]:
         """Вход: нет; выход: события только с семью разрешёнными полями."""

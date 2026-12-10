@@ -176,6 +176,7 @@ def test_old_jobs_and_reports_remain_usable(persistent_case):
         old.add_submission(submission)
         pending, _ = old.create_job(submission.submission_id, "length", context, "legacy", JobOptions())
     with ReliableRepository(path) as repository:
+        assert repository.recover_unfinished() == {"resumed_job_ids": [], "acknowledged_job_ids": []}
         assert repository.get_job(pending.job_id) == pending
         repository.start(pending.job_id)
         report = LengthAnalyzer().analyze(submission, context)
@@ -212,3 +213,87 @@ def test_terminal_job_and_its_event_roll_back_together(persistent_case):
         assert repository.list_events() == events
 
 
+def test_crash_after_computation_restarts_same_job_with_new_execution(persistent_case):
+    path, submission, context, _ = persistent_case
+    with ReliableRepository(path) as repository:
+        job = create(repository, persistent_case)
+        start(repository, job)
+        LengthAnalyzer().analyze(submission, context)
+    with ReliableRepository(path) as reopened:
+        assert reopened.get_job(job.job_id).status == "running"
+        assert reopened.get_report(job.job_id) is None
+        recovery = reopened.recover_unfinished()
+        assert recovery == {"resumed_job_ids": [job.job_id], "acknowledged_job_ids": []}
+        interrupted = reopened.list_attempts(job.job_id)[0]
+        assert interrupted["status"] == "interrupted"
+        assert interrupted["error_code"] == "interrupted"
+        reopened.start(job.job_id)
+        attempt = reopened.begin_attempt(job.job_id, "1.0")
+        assert attempt["attempt_no"] == 2
+        report = LengthAnalyzer().analyze(submission, context)
+        reopened.save_result(job.job_id, 2, report, 8)
+        assert reopened.list_attempts(job.job_id)[0] == interrupted
+        assert reopened.get_submission(submission.submission_id) == submission
+        assert reopened.diagnostics()["retries"] == 1
+
+
+def test_crash_after_save_only_acknowledges_without_new_execution(persistent_case):
+    path, submission, context, _ = persistent_case
+    with ReliableRepository(path) as repository:
+        job = create(repository, persistent_case)
+        start(repository, job)
+        report = LengthAnalyzer().analyze(submission, context)
+        repository.save_result(job.job_id, 1, report, 10)
+        terminal = repository.get_job(job.job_id)
+        attempts = repository.list_attempts(job.job_id)
+        assert not repository.is_acknowledged(job.job_id)
+    with ReliableRepository(path) as reopened:
+        assert reopened.recover_unfinished() == {"resumed_job_ids": [], "acknowledged_job_ids": [job.job_id]}
+        assert reopened.get_job(job.job_id) == terminal
+        assert reopened.list_attempts(job.job_id) == attempts
+        assert reopened.get_report(job.job_id) == report
+        assert reopened.recover_unfinished() == {"resumed_job_ids": [], "acknowledged_job_ids": []}
+        assert reopened.diagnostics()["completed_job_ids"] == [job.job_id]
+
+
+def test_failed_attempt_and_backoff_survive_recovery(persistent_case):
+    path, _, _, _ = persistent_case
+    with ReliableRepository(path) as repository:
+        job = create(repository, persistent_case)
+        start(repository, job)
+        repository.finish_attempt(job.job_id, 1, "failed", "dependency_unavailable", 7,
+                                  retry_delay_seconds=10, analyzer_version="1.2")
+        previous = repository.list_attempts(job.job_id)[0]
+        assert previous["next_attempt_at"] and previous["retry_delay_seconds"] == 10
+    with ReliableRepository(path) as reopened:
+        assert reopened.recover_unfinished()["resumed_job_ids"] == [job.job_id]
+        assert reopened.list_attempts(job.job_id) == [previous]
+        assert reopened.schedule_retry(job.job_id, 1, 20) == previous
+
+
+def test_interrupted_retry_deadline_is_assigned_once(persistent_case):
+    path, _, _, _ = persistent_case
+    with ReliableRepository(path) as repository:
+        job = create(repository, persistent_case)
+        start(repository, job)
+        repository.recover_unfinished()
+        planned = repository.schedule_retry(job.job_id, 1, 0)
+        assert planned["next_attempt_at"] is not None
+        assert planned["status"] == "interrupted" and planned["error_code"] == "interrupted"
+        before = repository.list_events()
+        assert repository.schedule_retry(job.job_id, 1, 999) == planned
+        assert repository.list_events() == before
+
+
+def test_crash_after_attempt_cancellation_does_not_restart_it(persistent_case):
+    path, _, _, _ = persistent_case
+    with ReliableRepository(path) as repository:
+        job = create(repository, persistent_case)
+        start(repository, job)
+        repository.finish_attempt(job.job_id, 1, "cancelled", "cancelled", 3)
+        cancelled_attempt = repository.list_attempts(job.job_id)
+    with ReliableRepository(path) as reopened:
+        assert reopened.recover_unfinished() == {"resumed_job_ids": [], "acknowledged_job_ids": []}
+        assert reopened.get_job(job.job_id).status == "cancelled"
+        assert reopened.list_attempts(job.job_id) == cancelled_attempt
+        assert reopened.list_events()[-1]["status"] == "cancelled"

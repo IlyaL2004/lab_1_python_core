@@ -1,4 +1,4 @@
-"""Ограниченные повторы анализа с сохранением политики и истории в SQLite."""
+"""Ограниченные повторы анализа и восстановление по сохранённому журналу."""
 
 import asyncio
 import math
@@ -62,13 +62,13 @@ class ReliableExecutor(JobExecutor):
     """Исполнитель ЛР3 с SQLite-журналом отдельных execution attempts.
 
     Вход: ReliableRepository, адаптер, retry-политика, seed и лимиты.
-    Выход: прежний async API submit/cancel/join/close с конечными повторами.
-    sleep/random_factory подменяются в детерминированных тестах.
+    Выход: прежний async API submit/cancel/join/close и восстановление resume.
+    sleep/random_factory/crash_hook подменяются в детерминированных тестах.
     """
 
     def __init__(self, repository, adapter=None, *, policy=RetryPolicy(), seed=42,
                  concurrency_limit=3, queue_limit=20, sleep=asyncio.sleep,
-                 random_factory=random.Random) -> None:
+                 random_factory=random.Random, crash_hook=None) -> None:
         """Вход: настройки исполнения. Выход: None; работники ещё не запущены."""
         if not isinstance(policy, RetryPolicy) or type(seed) is not int:
             raise ValueError("Требуются RetryPolicy и целочисленный seed")
@@ -78,6 +78,8 @@ class ReliableExecutor(JobExecutor):
         self.seed = seed
         self.sleep = sleep
         self.random_factory = random_factory
+        self.crash_hook = crash_hook
+        self._crash_error = None
 
     async def submit(self, submission_id, analyzer_id, context, idempotency_key,
                      options=JobOptions(), *, correlation_id=None):
@@ -102,6 +104,32 @@ class ReliableExecutor(JobExecutor):
         self._idle.clear()
         self._ready.set()
 
+    async def resume(self) -> list:
+        """Вход: нет; прежний владелец остановлен. Выход: история reliable jobs после постановки.
+
+        Сохранённый успех подтверждается без анализа. Ожидающие задания подаются
+        порциями не больше queue_limit; сохранённый бюджет попыток не сбрасывается.
+        """
+        if not self._workers or self._closing:
+            raise JobError("executor_closed", "Исполнитель не запущен")
+        if self.active_count or self.pending_count:
+            raise JobError("executor_busy", "Восстановление требует свободного исполнителя")
+        self.repository.recover_unfinished()
+        jobs = self.repository.list_reliable_jobs()
+        for job in jobs:
+            if job.status == "pending":
+                if self.pending_count >= self.queue_limit:
+                    await self.join()
+                self._enqueue(job.job_id)
+        return jobs
+
+    async def join(self) -> None:
+        """Вход: нет. Выход: None после очереди либо явная ошибка/тестовый crash."""
+        await self._idle.wait()
+        if self._crash_error is not None:
+            raise self._crash_error
+        await super().join()
+
     async def close(self) -> None:
         """Вход: нет. Выход: None после очистки; текст ошибки хранилища не раскрывается."""
         try:
@@ -119,6 +147,15 @@ class ReliableExecutor(JobExecutor):
         value = f"{seed}:{job.idempotency_key}:{attempt_no}".encode("utf-8")
         generator = self.random_factory(int.from_bytes(sha256(value).digest(), "big"))
         return policy.delay(attempt_no, generator.random())
+
+    def _crash(self, point: str, job_id: str) -> None:
+        """Вход: before_save/after_save и ID. Выход: вызов явно переданного тестового hook."""
+        if self.crash_hook is not None:
+            try:
+                self.crash_hook(point, job_id)
+            except BaseException as error:
+                self._crash_error = error
+                raise
 
     async def _execute(self, job_id: str) -> None:
         """Вход: ID. Выход: результат с конечным бюджетом; отмена пробрасывается."""
@@ -139,10 +176,15 @@ class ReliableExecutor(JobExecutor):
                 if len(attempts) >= policy.max_attempts:
                     self.repository.finish(job_id, "failed", "retry_exhausted", "Исчерпан предел попыток")
                     return
-                if last and last["next_attempt_at"]:
-                    remaining = (datetime.fromisoformat(last["next_attempt_at"]) - datetime.now(timezone.utc)).total_seconds()
-                    if remaining > 0:
-                        await self.sleep(remaining)
+                if last:
+                    if last["status"] == "interrupted" and not last["next_attempt_at"]:
+                        last = self.repository.schedule_retry(
+                            job_id, last["attempt_no"], self._delay(policy, seed, job, last["attempt_no"]),
+                        )
+                    if last["next_attempt_at"]:
+                        remaining = (datetime.fromisoformat(last["next_attempt_at"]) - datetime.now(timezone.utc)).total_seconds()
+                        if remaining > 0:
+                            await self.sleep(remaining)
                 attempt = self.repository.begin_attempt(job_id, self._version(job))
                 started = perf_counter()
                 try:
@@ -170,8 +212,10 @@ class ReliableExecutor(JobExecutor):
                     self.repository.finish(job_id, "failed", failure.code, failure.message)
                     return
                 self.repository.set_attempt_version(job_id, attempt["attempt_no"], report.analyzer_version)
+                self._crash("before_save", job_id)
                 self.repository.save_result(job_id, attempt["attempt_no"], report, (perf_counter() - started) * 1000)
                 attempt = None
+                self._crash("after_save", job_id)
                 self.repository.acknowledge(job_id)
                 return
         except asyncio.CancelledError:
@@ -182,4 +226,6 @@ class ReliableExecutor(JobExecutor):
             self.repository.finish(job_id, "cancelled", "cancelled", "Выполнение отменено")
             raise
         except Exception:
+            if self._crash_error is not None:
+                raise
             raise JobError("persistence_error", "Не удалось сохранить состояние выполнения") from None
