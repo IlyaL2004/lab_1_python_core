@@ -1,4 +1,4 @@
-"""Надёжный CLI: смешанный пакет, восстановление, диагностика и старый analyze."""
+"""Надёжный CLI: выполнение, восстановление, диагностика и ручной разбор."""
 
 import json
 import os
@@ -223,3 +223,89 @@ def test_export_cannot_overwrite_database_or_sidecar(command, alias, temp_dir, c
     assert database.read_bytes() == original
     if alias not in {"same", "hardlink"}:
         assert not output.exists()
+
+
+def test_teacher_cli_keeps_decision_history_and_student_feedback(temp_dir):
+    """Ручные решения разных преподавателей не изменяют отчёт или историю анализа."""
+    database = temp_dir / "review.sqlite3"
+    code, submitted = invoke("submit", DATA / "submissions.jsonl", "--db", database)
+    assert code == 0 and len(submitted["accepted"]) == 4
+    code, result = invoke(
+        "run", "--db", database, "--assignments", DATA / "assignments.json",
+        "--submission", "release-001", "--idempotency-key", "review-request",
+    )
+    assert code == 0 and result["jobs"][0]["status"] == "succeeded"
+    job_id = result["jobs"][0]["job_id"]
+    report_id = result["jobs"][0]["report_id"]
+    code, report = invoke("report", job_id, "--db", database)
+    assert code == 0 and report["report_id"] == report_id
+    assert invoke("decisions", "--db", database, "--report-id", report_id) == (0, {"decisions": []})
+    assert invoke("feedback", "--db", database, "--report-id", report_id,
+                  "--student-id", "demo-student-001") == (0, {"report": report, "feedback": []})
+    with ReliableRepository(database) as repository:
+        attempts, events = repository.list_attempts(job_id), repository.list_events()
+
+    for rationale in ("", " \t\n"):
+        code, error = invoke("decision", "--db", database, "--report-id", report_id,
+                             "--teacher-id", "teacher-1", "--outcome", "policy_violation",
+                             "--rationale", rationale)
+        assert code == 2 and error == {"code": "configuration_error"}
+    assert invoke("decisions", "--db", database, "--report-id", report_id) == (0, {"decisions": []})
+
+    decisions = []
+    for teacher, outcome, rationale in (
+        ("teacher-1", "needs_clarification", "Explain this section"),
+        ("teacher-2", "no_issue", "Explanation accepted"),
+    ):
+        code, decision = invoke("decision", "--db", database, "--report-id", report_id,
+                                 "--teacher-id", teacher, "--outcome", outcome, "--rationale", rationale)
+        assert code == 0
+        assert set(decision) == {"decision_id", "report_id", "teacher_id", "outcome", "rationale", "created_at"}
+        assert decision["report_id"] == report_id and decision["teacher_id"] == teacher
+        assert decision["outcome"] == outcome and decision["rationale"] == rationale
+        decisions.append(decision)
+    assert decisions[0]["decision_id"] != decisions[1]["decision_id"]
+    assert invoke("decisions", "--db", database, "--report-id", report_id) == (0, {"decisions": decisions})
+    code, own = invoke("feedback", "--db", database, "--report-id", report_id,
+                       "--student-id", "demo-student-001")
+    assert code == 0 and own["report"] == report
+    assert own["feedback"] == [
+        {"outcome": row["outcome"], "rationale": row["rationale"], "created_at": row["created_at"]}
+        for row in decisions
+    ]
+    assert invoke("feedback", "--db", database, "--report-id", report_id,
+                  "--student-id", "another-student") == (2, {"code": "not_found"})
+    assert invoke("report", job_id, "--db", database) == (0, report)
+    with ReliableRepository(database) as repository:
+        assert repository.list_attempts(job_id) == attempts
+        assert repository.list_events() == events
+        assert repository.connection.execute("SELECT count(*) FROM reports").fetchone()[0] == 1
+
+
+@pytest.mark.parametrize("arguments", [
+    ["decision", "--report-id", "missing", "--teacher-id", "teacher-1", "--outcome", "no_issue"],
+    ["decisions", "--report-id", "missing"],
+    ["feedback", "--report-id", "missing", "--student-id", "student-1"],
+])
+def test_review_commands_do_not_create_missing_database(arguments, temp_dir, capsys):
+    database = temp_dir / "missing.sqlite3"
+    assert main([*arguments, "--db", str(database)]) == 2
+    captured = capsys.readouterr()
+    assert not captured.out and json.loads(captured.err) == {"code": "source_unavailable"}
+    assert not database.exists()
+
+
+@pytest.mark.parametrize("arguments", [
+    ["decision", "--report-id", "missing", "--teacher-id", "teacher-1", "--outcome", "no_issue"],
+    ["decisions", "--report-id", "missing"],
+    ["feedback", "--report-id", "missing", "--student-id", "student-1"],
+])
+def test_review_commands_reject_unknown_report_without_adding_decisions(arguments, temp_dir, capsys):
+    database = temp_dir / "empty.sqlite3"
+    with ReliableRepository(database):
+        pass
+    assert main([*arguments, "--db", str(database)]) == 2
+    captured = capsys.readouterr()
+    assert not captured.out and json.loads(captured.err) == {"code": "not_found"}
+    with ReliableRepository(database) as repository:
+        assert repository.connection.execute("SELECT count(*) FROM teacher_decisions").fetchone()[0] == 0

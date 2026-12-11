@@ -1,4 +1,4 @@
-"""SQLite-журнал исполнений, восстановления и канонического результата."""
+"""SQLite-журнал исполнений, канонический результат и отдельные ручные решения."""
 
 import json
 import math
@@ -9,9 +9,10 @@ from pathlib import Path
 
 from .errors import AnalysisFailure
 from .job_models import AnalysisJob, JobError, JobOptions, TERMINAL_STATUSES
-from .job_repository import InMemoryJobRepository, SQLiteJobRepository, _now
+from .job_repository import InMemoryJobRepository, SQLiteJobRepository, _now, _report_from_json
 from .models import AnalysisReport
 from .reports import AnalysisContext, validate_report
+from .review import ReviewService, TeacherDecision
 
 ERROR_CODES = frozenset({
     "dependency_unavailable", "timeout", "invalid_source", "invalid_submission",
@@ -62,7 +63,7 @@ class ReliableRepository(SQLiteJobRepository):
     """
 
     def __init__(self, path: Path) -> None:
-        """Вход: файл БД; выход: открытый ресурс с журналом исполнений и ACK."""
+        """Вход: файл БД; выход: открытый ресурс с журналом, ACK и ручными решениями."""
         super().__init__(path)
         self.connection.executescript("""
             CREATE TABLE IF NOT EXISTS reliable_jobs (
@@ -84,6 +85,13 @@ class ReliableRepository(SQLiteJobRepository):
                 correlation_id TEXT NOT NULL, job_id TEXT NOT NULL,
                 attempt_no INTEGER NOT NULL, status TEXT NOT NULL,
                 duration_ms REAL NOT NULL, error_code TEXT, analyzer_version TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS teacher_decisions (
+                decision_id TEXT PRIMARY KEY, report_id TEXT NOT NULL REFERENCES reports(report_id),
+                teacher_id TEXT NOT NULL, outcome TEXT NOT NULL CHECK
+                    (outcome IN ('no_issue', 'needs_clarification', 'policy_violation')),
+                rationale TEXT NOT NULL, created_at TEXT NOT NULL,
+                CHECK (outcome != 'policy_violation' OR length(trim(rationale)) > 0)
             );
         """)
 
@@ -400,3 +408,32 @@ class ReliableRepository(SQLiteJobRepository):
                 "completed_job_ids": [job.job_id for job in jobs if job.status in TERMINAL_STATUSES],
                 "acknowledged_job_ids": [job.job_id for job in jobs if self.is_acknowledged(job.job_id)],
                 "problems": [event for event in self.list_events() if event["error_code"] is not None]}
+
+    def get_report_by_id(self, report_id: str) -> AnalysisReport | None:
+        """Вход: ID отчёта; выход: прежний AnalysisReport либо None."""
+        self._ensure_open()
+        row = self.connection.execute("SELECT payload FROM reports WHERE report_id=?", (report_id,)).fetchone()
+        return _report_from_json(row[0]) if row else None
+
+    def _insert_decision(self, decision: TeacherDecision) -> None:
+        """Вход: проверенное ручное решение; выход: append, прежние решения не меняются."""
+        with self._transaction():
+            if self.get_report_by_id(decision.report_id) is None:
+                raise JobError("not_found", "Отчёт не найден")
+            self.connection.execute("INSERT INTO teacher_decisions VALUES (?, ?, ?, ?, ?, ?)",
+                                    tuple(asdict(decision).values()))
+
+    def add_decision(self, report_id: str, teacher_id: str, outcome: str, rationale: str) -> TeacherDecision:
+        """Вход: поля ручного решения; выход: отдельный TeacherDecision."""
+        return ReviewService(self).add_decision(report_id, teacher_id, outcome, rationale)
+
+    def list_decisions(self, report_id: str) -> list[TeacherDecision]:
+        """Вход: ID отчёта; выход: все решения без перезаписи истории."""
+        if self.get_report_by_id(report_id) is None:
+            raise JobError("not_found", "Отчёт не найден")
+        rows = self.connection.execute("SELECT * FROM teacher_decisions WHERE report_id=? ORDER BY rowid", (report_id,))
+        return [TeacherDecision(*row) for row in rows]
+
+    def student_view(self, report_id: str, student_id: str) -> dict:
+        """Вход: отчёт и ID студента; выход: свой отчёт и публичная обратная связь."""
+        return ReviewService(self).student_view(report_id, student_id)

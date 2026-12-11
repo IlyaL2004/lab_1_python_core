@@ -1,4 +1,4 @@
-"""Проверить отказы, обе точки crash, восстановление и экспорт SQLite-журнала."""
+"""Проверить выполнение, восстановление и ручной разбор отчёта преподавателем."""
 
 import argparse
 import json
@@ -66,7 +66,7 @@ def crash_case(directory: Path, point: str) -> dict:
 
 
 def verify(directory: Path) -> dict:
-    """Вход: временная папка; выход: протокол пакета, диагностики и двух восстановлений."""
+    """Вход: временная папка; выход: протокол выполнения, восстановления и решений."""
     database = directory / "demo.sqlite3"
     submitted = invoke("submit", DATA / "submissions.jsonl", "--db", database)
     assert len(submitted["accepted"]) == 4 and not submitted["errors"]
@@ -96,13 +96,39 @@ def verify(directory: Path) -> dict:
     assert recovered["jobs"] == batch["jobs"] and recovered["peak_running"] == 0
     assert invoke("events", "--db", database)["events"] == events
     assert invoke("report", batch["jobs"][0]["job_id"], "--db", database) == report
+    report_id = report["report_id"]
+    assert invoke("decisions", "--db", database, "--report-id", report_id)["decisions"] == []
+    invalid = invoke("decision", "--db", database, "--report-id", report_id, "--teacher-id", "teacher-1",
+                     "--outcome", "policy_violation", "--rationale", "  ", expected=2)
+    assert invalid["code"] == "configuration_error"
+    assert invoke("decisions", "--db", database, "--report-id", report_id)["decisions"] == []
+    decisions = []
+    for teacher, outcome, rationale in (("teacher-1", "needs_clarification", "Explain the generator."),
+                                        ("teacher-2", "no_issue", "Explanation reviewed.")):
+        decisions.append(invoke("decision", "--db", database, "--report-id", report_id,
+                                "--teacher-id", teacher, "--outcome", outcome, "--rationale", rationale))
+    history = invoke("decisions", "--db", database, "--report-id", report_id)["decisions"]
+    assert history == decisions and decisions[0]["decision_id"] != decisions[1]["decision_id"]
+    assert invoke("report", batch["jobs"][0]["job_id"], "--db", database) == report
+    feedback = invoke("feedback", "--db", database, "--report-id", report_id, "--student-id", "demo-student-001")
+    assert feedback["report"] == report and len(feedback["feedback"]) == 2
+    assert feedback["feedback"] == [{key: item[key] for key in ("outcome", "rationale", "created_at")}
+                                   for item in decisions]
+    assert invoke("feedback", "--db", database, "--report-id", report_id,
+                  "--student-id", "another-student", expected=2)["code"] == "not_found"
+    invoke("recover", "--db", database, expected=1)
+    assert invoke("decisions", "--db", database, "--report-id", report_id)["decisions"] == history
     return {
-        "schema_version": 1, "stage": "lab4-stage2", "passed": True, "synthetic_data": True,
+        "schema_version": 1, "stage": "lab4-stage3", "passed": True, "synthetic_data": True,
         "environment": {"python": sys.version, "platform": platform.platform(),
                         "school_lab": version("school-lab"), "failing_plugin": version("school-failing-plugin")},
         "config": json.loads((DATA / "retry.json").read_text(encoding="utf-8")),
         "batch": batch, "batch_wall_seconds": elapsed, "repeat_preserves_jobs": True,
         "recovery_preserves_terminal_jobs": True, "diagnostic_exports_match_stdout": True,
+        "analyzer_does_not_create_decisions": True, "empty_violation_rationale_rejected": True,
+        "teacher_history": history, "student_feedback": feedback["feedback"],
+        "report_unchanged_by_decisions": True, "student_owner_check": True,
+        "recovery_preserves_teacher_history": True,
         "events": events, "diagnostics": diagnostics,
         "crashes": [crash_case(directory, point) for point in ("before_save", "after_save")],
         "data_sha256": {path.name: sha256(path.read_bytes()).hexdigest()
@@ -115,7 +141,7 @@ def verify(directory: Path) -> dict:
 def main() -> None:
     """Вход: --output, папка протокола; выход: verification.json и краткий JSON stdout."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("results/lab4/stage2"))
+    parser.add_argument("--output", type=Path, default=Path("results/lab4/stage3"))
     args = parser.parse_args()
     with TemporaryDirectory(prefix="school-lab4-verification-") as temporary:
         result = verify(Path(temporary))
@@ -123,7 +149,7 @@ def main() -> None:
     (args.output / "verification.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
     )
-    print(json.dumps({"passed": True, "jobs": 4, "crashes": 2, "diagnostic_exports": 2}))
+    print(json.dumps({"passed": True, "jobs": 4, "crashes": 2, "teacher_decisions": 2}))
 
 
 if __name__ == "__main__":

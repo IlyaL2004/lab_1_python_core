@@ -1,4 +1,4 @@
-"""Надёжное выполнение, восстановление и диагностика по SQLite-журналу."""
+"""Надёжное выполнение, диагностика и отдельный ручной разбор отчёта."""
 
 import argparse
 import asyncio
@@ -7,6 +7,7 @@ import multiprocessing
 import os
 import sqlite3
 import sys
+from dataclasses import asdict
 from pathlib import Path
 
 from .errors import AnalysisFailure, SubmissionError
@@ -16,11 +17,11 @@ from .parsing import decode_json, load_assignments
 from .reports import AnalysisContext
 
 
-COMMANDS = {"run", "recover", "diagnostics", "events"}
+COMMANDS = {"run", "recover", "diagnostics", "events", "decision", "decisions", "feedback"}
 
 
 def add_reliability_commands(commands: argparse._SubParsersAction) -> None:
-    """Вход: подкоманды общего CLI; выход: None, добавлены команды выполнения и журнала."""
+    """Вход: подкоманды общего CLI; выход: None, добавлены выполнение, журнал и разбор."""
     run = commands.add_parser("run", help="Выполнить пакет с журналом и ограниченными повторами")
     run.add_argument("--db", type=Path, required=True)
     run.add_argument("--assignments", type=Path, required=True)
@@ -45,6 +46,18 @@ def add_reliability_commands(commands: argparse._SubParsersAction) -> None:
         command = commands.add_parser(name, help="Прочитать обезличенную диагностику")
         command.add_argument("--db", type=Path, required=True)
         command.add_argument("--output", type=Path)
+    decision = commands.add_parser("decision", help="Сохранить отдельное решение преподавателя")
+    decision.add_argument("--db", type=Path, required=True)
+    decision.add_argument("--report-id", required=True)
+    decision.add_argument("--teacher-id", required=True)
+    decision.add_argument("--outcome", choices=("no_issue", "needs_clarification", "policy_violation"), required=True)
+    decision.add_argument("--rationale", default="")
+    for name in ("decisions", "feedback"):
+        command = commands.add_parser(name, help="Прочитать историю решений или обратную связь")
+        command.add_argument("--db", type=Path, required=True)
+        command.add_argument("--report-id", required=True)
+        if name == "feedback":
+            command.add_argument("--student-id", required=True)
 
 
 def load_settings(path: Path | None) -> dict:
@@ -119,12 +132,13 @@ async def execute(args: argparse.Namespace, repository) -> dict:
 
 
 def run_reliability_command(args: argparse.Namespace) -> int:
-    """Вход: аргументы выполнения/журнала; выход: 0/1/2 и JSON либо безопасный код ошибки.
+    """Вход: аргументы выполнения, журнала или разбора; выход: 0/1/2 и JSON результата.
 
     0 — все задания успешны; 1 — отказ отдельного задания; 2 — ошибка запуска.
     Исключения плагинов и ОС не печатаются: они могут содержать исходник или секрет.
     """
     from .reliability_repository import ReliableRepository
+    from .review import ReviewService
 
     try:
         if args.command in {"diagnostics", "events"} and args.output is not None:
@@ -137,12 +151,19 @@ def run_reliability_command(args: argparse.Namespace) -> int:
         if not args.db.is_file():
             raise FileNotFoundError("База не найдена; сначала выполните submit")
         with ReliableRepository(args.db) as repository:
+            review = ReviewService(repository)
             if args.command in {"run", "recover"}:
                 result = asyncio.run(execute(args, repository))
             elif args.command == "diagnostics":
                 result = repository.diagnostics()
-            else:
+            elif args.command == "events":
                 result = {"events": repository.list_events()}
+            elif args.command == "decision":
+                result = asdict(review.add_decision(args.report_id, args.teacher_id, args.outcome, args.rationale))
+            elif args.command == "decisions":
+                result = {"decisions": [asdict(item) for item in review.list_decisions(args.report_id)]}
+            else:
+                result = review.student_view(args.report_id, args.student_id)
         output = getattr(args, "output", None)
         if output is not None and args.command in {"diagnostics", "events"}:
             output.parent.mkdir(parents=True, exist_ok=True)

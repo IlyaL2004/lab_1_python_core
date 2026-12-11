@@ -1,0 +1,545 @@
+{
+  "schema_version": 1,
+  "stage": "lab4-stage3",
+  "passed": true,
+  "synthetic_data": true,
+  "environment": {
+    "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "school_lab": "1.2.0",
+    "failing_plugin": "1.0.0"
+  },
+  "config": {
+    "max_attempts": 3,
+    "base_delay_seconds": 0.05,
+    "max_delay_seconds": 1.0,
+    "jitter_seconds": 0.02,
+    "seed": 42,
+    "concurrency_limit": 3,
+    "queue_limit": 20
+  },
+  "batch": {
+    "jobs": [
+      {
+        "job_id": "d10c58f6-8a4d-48a3-aceb-1160115d3dba",
+        "status": "succeeded",
+        "error_code": null,
+        "execution_attempts": 1,
+        "report_id": "a6924089-fa97-4ad9-8c87-a4cbd11ed42d"
+      },
+      {
+        "job_id": "dab66370-e083-4de0-80de-abe8a7c7e3c6",
+        "status": "failed",
+        "error_code": "adapter_error",
+        "execution_attempts": 1,
+        "report_id": null
+      },
+      {
+        "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+        "status": "failed",
+        "error_code": "dependency_unavailable",
+        "execution_attempts": 3,
+        "report_id": null
+      },
+      {
+        "job_id": "8d89a613-f667-4d12-95a5-3c6b2b892e16",
+        "status": "failed",
+        "error_code": "invalid_source",
+        "execution_attempts": 1,
+        "report_id": null
+      }
+    ],
+    "rejected": [],
+    "peak_running": 3,
+    "diagnostics": {
+      "status_counts": {
+        "pending": 0,
+        "running": 0,
+        "succeeded": 1,
+        "failed": 3,
+        "cancelled": 0
+      },
+      "attempts": 6,
+      "retries": 2,
+      "duration_ms": {
+        "total": 2235.0775972008705,
+        "mean": 372.51293286681175
+      },
+      "completed_job_ids": [
+        "d10c58f6-8a4d-48a3-aceb-1160115d3dba",
+        "dab66370-e083-4de0-80de-abe8a7c7e3c6",
+        "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+        "8d89a613-f667-4d12-95a5-3c6b2b892e16"
+      ],
+      "acknowledged_job_ids": [
+        "d10c58f6-8a4d-48a3-aceb-1160115d3dba"
+      ],
+      "problems": [
+        {
+          "correlation_id": "8835a7a9-8083-4256-9370-10238b561fc9",
+          "job_id": "dab66370-e083-4de0-80de-abe8a7c7e3c6",
+          "attempt_no": 1,
+          "status": "failed",
+          "duration_ms": 405.04919923841953,
+          "error_code": "adapter_error",
+          "analyzer_version": "1.0"
+        },
+        {
+          "correlation_id": "8835a7a9-8083-4256-9370-10238b561fc9",
+          "job_id": "dab66370-e083-4de0-80de-abe8a7c7e3c6",
+          "attempt_no": 1,
+          "status": "failed",
+          "duration_ms": 0.0,
+          "error_code": "adapter_error",
+          "analyzer_version": "1.0"
+        },
+        {
+          "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+          "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+          "attempt_no": 1,
+          "status": "failed",
+          "duration_ms": 404.70599941909313,
+          "error_code": "dependency_unavailable",
+          "analyzer_version": "1.0"
+        },
+        {
+          "correlation_id": "3cba2c72-51a7-4f72-8ef9-d492387ae67e",
+          "job_id": "8d89a613-f667-4d12-95a5-3c6b2b892e16",
+          "attempt_no": 1,
+          "status": "failed",
+          "duration_ms": 353.8630995899439,
+          "error_code": "invalid_source",
+          "analyzer_version": "1.1"
+        },
+        {
+          "correlation_id": "3cba2c72-51a7-4f72-8ef9-d492387ae67e",
+          "job_id": "8d89a613-f667-4d12-95a5-3c6b2b892e16",
+          "attempt_no": 1,
+          "status": "failed",
+          "duration_ms": 0.0,
+          "error_code": "invalid_source",
+          "analyzer_version": "1.1"
+        },
+        {
+          "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+          "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+          "attempt_no": 2,
+          "status": "failed",
+          "duration_ms": 347.486300393939,
+          "error_code": "dependency_unavailable",
+          "analyzer_version": "1.0"
+        },
+        {
+          "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+          "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+          "attempt_no": 3,
+          "status": "failed",
+          "duration_ms": 326.35439932346344,
+          "error_code": "dependency_unavailable",
+          "analyzer_version": "1.0"
+        },
+        {
+          "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+          "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+          "attempt_no": 3,
+          "status": "failed",
+          "duration_ms": 0.0,
+          "error_code": "dependency_unavailable",
+          "analyzer_version": "1.0"
+        }
+      ]
+    }
+  },
+  "batch_wall_seconds": 1.7381144985556602,
+  "repeat_preserves_jobs": true,
+  "recovery_preserves_terminal_jobs": true,
+  "diagnostic_exports_match_stdout": true,
+  "analyzer_does_not_create_decisions": true,
+  "empty_violation_rationale_rejected": true,
+  "teacher_history": [
+    {
+      "decision_id": "7c124788-6bf6-46ef-be0c-6f045da694c1",
+      "report_id": "a6924089-fa97-4ad9-8c87-a4cbd11ed42d",
+      "teacher_id": "teacher-1",
+      "outcome": "needs_clarification",
+      "rationale": "Explain the generator.",
+      "created_at": "2026-12-10T18:07:55.765312+00:00"
+    },
+    {
+      "decision_id": "7db90cab-5205-48bf-8bec-e182053d96ad",
+      "report_id": "a6924089-fa97-4ad9-8c87-a4cbd11ed42d",
+      "teacher_id": "teacher-2",
+      "outcome": "no_issue",
+      "rationale": "Explanation reviewed.",
+      "created_at": "2026-12-10T18:07:56.134829+00:00"
+    }
+  ],
+  "student_feedback": [
+    {
+      "outcome": "needs_clarification",
+      "rationale": "Explain the generator.",
+      "created_at": "2026-12-10T18:07:55.765312+00:00"
+    },
+    {
+      "outcome": "no_issue",
+      "rationale": "Explanation reviewed.",
+      "created_at": "2026-12-10T18:07:56.134829+00:00"
+    }
+  ],
+  "report_unchanged_by_decisions": true,
+  "student_owner_check": true,
+  "recovery_preserves_teacher_history": true,
+  "events": [
+    {
+      "correlation_id": "919e74bf-d137-4b99-b9ff-6d51f1cc60f4",
+      "job_id": "d10c58f6-8a4d-48a3-aceb-1160115d3dba",
+      "attempt_no": 0,
+      "status": "pending",
+      "duration_ms": 0.0,
+      "error_code": null,
+      "analyzer_version": "unknown"
+    },
+    {
+      "correlation_id": "8835a7a9-8083-4256-9370-10238b561fc9",
+      "job_id": "dab66370-e083-4de0-80de-abe8a7c7e3c6",
+      "attempt_no": 0,
+      "status": "pending",
+      "duration_ms": 0.0,
+      "error_code": null,
+      "analyzer_version": "unknown"
+    },
+    {
+      "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+      "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+      "attempt_no": 0,
+      "status": "pending",
+      "duration_ms": 0.0,
+      "error_code": null,
+      "analyzer_version": "unknown"
+    },
+    {
+      "correlation_id": "3cba2c72-51a7-4f72-8ef9-d492387ae67e",
+      "job_id": "8d89a613-f667-4d12-95a5-3c6b2b892e16",
+      "attempt_no": 0,
+      "status": "pending",
+      "duration_ms": 0.0,
+      "error_code": null,
+      "analyzer_version": "unknown"
+    },
+    {
+      "correlation_id": "919e74bf-d137-4b99-b9ff-6d51f1cc60f4",
+      "job_id": "d10c58f6-8a4d-48a3-aceb-1160115d3dba",
+      "attempt_no": 1,
+      "status": "running",
+      "duration_ms": 0.0,
+      "error_code": null,
+      "analyzer_version": "unknown"
+    },
+    {
+      "correlation_id": "8835a7a9-8083-4256-9370-10238b561fc9",
+      "job_id": "dab66370-e083-4de0-80de-abe8a7c7e3c6",
+      "attempt_no": 1,
+      "status": "running",
+      "duration_ms": 0.0,
+      "error_code": null,
+      "analyzer_version": "unknown"
+    },
+    {
+      "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+      "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+      "attempt_no": 1,
+      "status": "running",
+      "duration_ms": 0.0,
+      "error_code": null,
+      "analyzer_version": "unknown"
+    },
+    {
+      "correlation_id": "919e74bf-d137-4b99-b9ff-6d51f1cc60f4",
+      "job_id": "d10c58f6-8a4d-48a3-aceb-1160115d3dba",
+      "attempt_no": 1,
+      "status": "running",
+      "duration_ms": 0.0,
+      "error_code": null,
+      "analyzer_version": "1.1"
+    },
+    {
+      "correlation_id": "919e74bf-d137-4b99-b9ff-6d51f1cc60f4",
+      "job_id": "d10c58f6-8a4d-48a3-aceb-1160115d3dba",
+      "attempt_no": 1,
+      "status": "succeeded",
+      "duration_ms": 397.6185992360115,
+      "error_code": null,
+      "analyzer_version": "1.1"
+    },
+    {
+      "correlation_id": "919e74bf-d137-4b99-b9ff-6d51f1cc60f4",
+      "job_id": "d10c58f6-8a4d-48a3-aceb-1160115d3dba",
+      "attempt_no": 1,
+      "status": "acknowledged",
+      "duration_ms": 0.0,
+      "error_code": null,
+      "analyzer_version": "1.1"
+    },
+    {
+      "correlation_id": "3cba2c72-51a7-4f72-8ef9-d492387ae67e",
+      "job_id": "8d89a613-f667-4d12-95a5-3c6b2b892e16",
+      "attempt_no": 1,
+      "status": "running",
+      "duration_ms": 0.0,
+      "error_code": null,
+      "analyzer_version": "unknown"
+    },
+    {
+      "correlation_id": "8835a7a9-8083-4256-9370-10238b561fc9",
+      "job_id": "dab66370-e083-4de0-80de-abe8a7c7e3c6",
+      "attempt_no": 1,
+      "status": "failed",
+      "duration_ms": 405.04919923841953,
+      "error_code": "adapter_error",
+      "analyzer_version": "1.0"
+    },
+    {
+      "correlation_id": "8835a7a9-8083-4256-9370-10238b561fc9",
+      "job_id": "dab66370-e083-4de0-80de-abe8a7c7e3c6",
+      "attempt_no": 1,
+      "status": "failed",
+      "duration_ms": 0.0,
+      "error_code": "adapter_error",
+      "analyzer_version": "1.0"
+    },
+    {
+      "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+      "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+      "attempt_no": 1,
+      "status": "failed",
+      "duration_ms": 404.70599941909313,
+      "error_code": "dependency_unavailable",
+      "analyzer_version": "1.0"
+    },
+    {
+      "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+      "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+      "attempt_no": 2,
+      "status": "running",
+      "duration_ms": 0.0,
+      "error_code": null,
+      "analyzer_version": "1.0"
+    },
+    {
+      "correlation_id": "3cba2c72-51a7-4f72-8ef9-d492387ae67e",
+      "job_id": "8d89a613-f667-4d12-95a5-3c6b2b892e16",
+      "attempt_no": 1,
+      "status": "failed",
+      "duration_ms": 353.8630995899439,
+      "error_code": "invalid_source",
+      "analyzer_version": "1.1"
+    },
+    {
+      "correlation_id": "3cba2c72-51a7-4f72-8ef9-d492387ae67e",
+      "job_id": "8d89a613-f667-4d12-95a5-3c6b2b892e16",
+      "attempt_no": 1,
+      "status": "failed",
+      "duration_ms": 0.0,
+      "error_code": "invalid_source",
+      "analyzer_version": "1.1"
+    },
+    {
+      "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+      "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+      "attempt_no": 2,
+      "status": "failed",
+      "duration_ms": 347.486300393939,
+      "error_code": "dependency_unavailable",
+      "analyzer_version": "1.0"
+    },
+    {
+      "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+      "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+      "attempt_no": 3,
+      "status": "running",
+      "duration_ms": 0.0,
+      "error_code": null,
+      "analyzer_version": "1.0"
+    },
+    {
+      "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+      "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+      "attempt_no": 3,
+      "status": "failed",
+      "duration_ms": 326.35439932346344,
+      "error_code": "dependency_unavailable",
+      "analyzer_version": "1.0"
+    },
+    {
+      "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+      "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+      "attempt_no": 3,
+      "status": "failed",
+      "duration_ms": 0.0,
+      "error_code": "dependency_unavailable",
+      "analyzer_version": "1.0"
+    }
+  ],
+  "diagnostics": {
+    "status_counts": {
+      "pending": 0,
+      "running": 0,
+      "succeeded": 1,
+      "failed": 3,
+      "cancelled": 0
+    },
+    "attempts": 6,
+    "retries": 2,
+    "duration_ms": {
+      "total": 2235.0775972008705,
+      "mean": 372.51293286681175
+    },
+    "completed_job_ids": [
+      "d10c58f6-8a4d-48a3-aceb-1160115d3dba",
+      "dab66370-e083-4de0-80de-abe8a7c7e3c6",
+      "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+      "8d89a613-f667-4d12-95a5-3c6b2b892e16"
+    ],
+    "acknowledged_job_ids": [
+      "d10c58f6-8a4d-48a3-aceb-1160115d3dba"
+    ],
+    "problems": [
+      {
+        "correlation_id": "8835a7a9-8083-4256-9370-10238b561fc9",
+        "job_id": "dab66370-e083-4de0-80de-abe8a7c7e3c6",
+        "attempt_no": 1,
+        "status": "failed",
+        "duration_ms": 405.04919923841953,
+        "error_code": "adapter_error",
+        "analyzer_version": "1.0"
+      },
+      {
+        "correlation_id": "8835a7a9-8083-4256-9370-10238b561fc9",
+        "job_id": "dab66370-e083-4de0-80de-abe8a7c7e3c6",
+        "attempt_no": 1,
+        "status": "failed",
+        "duration_ms": 0.0,
+        "error_code": "adapter_error",
+        "analyzer_version": "1.0"
+      },
+      {
+        "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+        "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+        "attempt_no": 1,
+        "status": "failed",
+        "duration_ms": 404.70599941909313,
+        "error_code": "dependency_unavailable",
+        "analyzer_version": "1.0"
+      },
+      {
+        "correlation_id": "3cba2c72-51a7-4f72-8ef9-d492387ae67e",
+        "job_id": "8d89a613-f667-4d12-95a5-3c6b2b892e16",
+        "attempt_no": 1,
+        "status": "failed",
+        "duration_ms": 353.8630995899439,
+        "error_code": "invalid_source",
+        "analyzer_version": "1.1"
+      },
+      {
+        "correlation_id": "3cba2c72-51a7-4f72-8ef9-d492387ae67e",
+        "job_id": "8d89a613-f667-4d12-95a5-3c6b2b892e16",
+        "attempt_no": 1,
+        "status": "failed",
+        "duration_ms": 0.0,
+        "error_code": "invalid_source",
+        "analyzer_version": "1.1"
+      },
+      {
+        "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+        "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+        "attempt_no": 2,
+        "status": "failed",
+        "duration_ms": 347.486300393939,
+        "error_code": "dependency_unavailable",
+        "analyzer_version": "1.0"
+      },
+      {
+        "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+        "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+        "attempt_no": 3,
+        "status": "failed",
+        "duration_ms": 326.35439932346344,
+        "error_code": "dependency_unavailable",
+        "analyzer_version": "1.0"
+      },
+      {
+        "correlation_id": "58ee9f87-1363-4726-94d6-83602b94c12b",
+        "job_id": "6da3f310-cc6a-4e73-ba0a-21ccc763a30b",
+        "attempt_no": 3,
+        "status": "failed",
+        "duration_ms": 0.0,
+        "error_code": "dependency_unavailable",
+        "analyzer_version": "1.0"
+      }
+    ]
+  },
+  "crashes": [
+    {
+      "crash_point": "before_save",
+      "exit_code": 86,
+      "status_before_recovery": "running",
+      "reports_before_recovery": 0,
+      "execution_attempts": 2,
+      "canonical_reports": 1,
+      "acknowledged": true,
+      "repeated_recovery_preserves_report": true
+    },
+    {
+      "crash_point": "after_save",
+      "exit_code": 86,
+      "status_before_recovery": "succeeded",
+      "reports_before_recovery": 1,
+      "execution_attempts": 1,
+      "canonical_reports": 1,
+      "acknowledged": true,
+      "repeated_recovery_preserves_report": true
+    }
+  ],
+  "data_sha256": {
+    "assignments.json": "ca3422253aeb22a3ccf684c9070b7587413f38de4d0be4a82da6c48f8c556f2b",
+    "jobs.json": "092fa80ff3e9cf0614964518ae98f730228f0977a2e4dc434073f163ceb0ad17",
+    "retry.json": "717075a96b78b8fb68ae3d01d7aef90e2ada9e40b14f56c90f68a3913eb8932c",
+    "submissions.jsonl": "1fe6c9686869f720e189f8baa8d060fc0381d0e417b911cab0ac34c237723d91"
+  },
+  "source_files_sha256": {
+    "__init__.py": "00a701bf7168bc0d0bde4bbe678ce6eb8c461fad8ef7d538b953007e101578ac",
+    "analyzers.py": "e18939d88d1d099edd348e8e47a7d4819128ee3e09e6a70f55d85c279e8e78d6",
+    "application.py": "3a9717a244f36512f1dd2cc6db63c45e860d6fcd8ca0971f858f8750fc1fc980",
+    "benchmarking.py": "e894c0fb1b4f1a87c51515bbad6ec74760ed407837fed330aaefe5cec4625a5b",
+    "cli.py": "93247c1f14b7fd439b300da2c58d2438f8dbce1494b07dd61e0438ab62993901",
+    "comparison_cli.py": "d6db6dc7cbd92f25db7a7ee97fa6998fa2bc6d818f0908cfb2226309d68b00c6",
+    "errors.py": "2ca57f323b9f3baaa2ade08c1f25351319425d31515f66f8ed7c211f9f0ad80c",
+    "evaluation.py": "6a20a589af60ea4cde41704a9ade80c64eeeaf31b296389c7611b374783bcc41",
+    "experiments.py": "89de75a0a6cf07f5a3e5e0c85ca8dacdb9a8d84d5bef5e1c136769ca0edaeec8",
+    "features.py": "8a847f60f39449a30735baf4e43fdc56536f0e5e7fecb2e65a13c1e77e315fc4",
+    "hashing.py": "00f557e4055a0c5dfa825e4e53a9942c8d41351d3fad883eb9078a378f972658",
+    "job_adapters.py": "0ca702de88f08e0e121b38c47127ab282bef61af52112a1a142ad16dfe9391e4",
+    "job_benchmarking.py": "b7f46a2b54873c64b7ffee9111e3d3686f8431eeea32431ffb7d80ff55014a22",
+    "job_cli.py": "fd93cf9b527373c49d4d2d157c2ba384e09f5c2ef95a45b496f7523ac1fdba2f",
+    "job_executor.py": "da2adcc182c9b872b780c087ee49efe00a032101ac14b0c20dcf9c007bcf598a",
+    "job_models.py": "deb3d5ef8bd3a6c0353df6ac10b1df2c8ca18deea4e7bc1ba0ef4505c35e2d44",
+    "job_repository.py": "dda9a189f29057f163779583de15c7a7f5aa01dc037a3963f726ef9e23d809bf",
+    "models.py": "9074b3dc65d31ac3929698ecc7d0b3da8c15df24d240134c2a5af9641620473f",
+    "parsing.py": "c6eab3ad44004e92f912533d5748d7fb58016ba55395b0bcc14613d50df0f4f0",
+    "pipeline.py": "bc27a8ac9d547880c56e4757574d4691650fd412c7619152123515e58a857077",
+    "plugins.py": "50802336288b77569cd4fac24dff9cf2fcbd74cc5ee466a009865ac0ebf67b7a",
+    "reliability.py": "c8d36a97eb9b1ecf94428e40f2673668ae7085e5a54c5c23482f0237227958a1",
+    "reliability_adapter.py": "0c557cee9671c707f3dac28be8f4eae59dfe9f18ad74a64ebb683b8801fab87e",
+    "reliability_cli.py": "13aa4e1395898d756bb037b70f63d29071a39217195631189482237f5df322eb",
+    "reliability_repository.py": "d23f003beb81451d2df45cdacaaf051c630aec15cc6ecab3f738205ddd2de606",
+    "reports.py": "601588d6ccb372191d7225e1fd0d7ef3f34c453796455605935c77eba63abeb2",
+    "repositories.py": "1482e2437003723a26d04afce6a18c8e8802dddb8e1430a13d5b7355069894c7",
+    "review.py": "d516ddcb0ae8d12ab42f04f6c2bc7321e934685ed2771e584f94ca559e5f109d",
+    "services.py": "50c91e1d1310e28abaa63f4505e66970a6ee1e349c46bf64337d34501952288d",
+    "similarity.py": "5c96046dd393df4d101a0575fdf7806ab3c0f8be30e4b168f1584130df96fa4b",
+    "similarity_models.py": "e5b3251ecbb4ae4bf2748f509b44af25eb34cb576ec3128c0a8dc7e0bb990408",
+    "source_text.py": "bed95217cef19e41f46eb93c02f5110442782b3d698721914a31fa604aeaa8e4",
+    "sources.py": "34dfa945e7857711abb3ef400fe71b11ad4b8bb05481f404de0c76b1a6282f48",
+    "timing.py": "ac2bc494fc3973c70aadae7cb83be0eb9ae8da901eb2d28d2a5acf210b43d2fc"
+  }
+}

@@ -1,6 +1,6 @@
 ﻿# Входные и выходные данные
 
-ЛР4 добавляет надёжное выполнение, восстановление и диагностику к существующим интерфейсам ЛР1–3. Их полное описание сохранено в [lab3/API.md](lab3/API.md). `Submission`, `AnalysisContext`, `AnalysisReport` и `AnalysisJob` имеют прежние форматы. Версия пакета — 1.2.0; `Submission.schema_version` — 1.
+ЛР4 добавляет надёжное выполнение, восстановление, диагностику и ручной разбор к существующим интерфейсам ЛР1–3. Их полное описание сохранено в [lab3/API.md](lab3/API.md). `Submission`, `AnalysisContext`, `AnalysisReport` и `AnalysisJob` имеют прежние форматы; решение преподавателя хранится отдельной моделью `TeacherDecision`. Версия пакета — 1.2.0; `Submission.schema_version` — 1.
 
 ## Политика повторов и ошибки
 
@@ -71,7 +71,26 @@
 
 `list_events()` возвращает `correlation_id`, `job_id`, `attempt_no`, `status`, `duration_ms`, `error_code`, `analyzer_version`. До получения версии допустимо `unknown`. `duration_ms` относится к отдельному исполнению и не включает очередь/backoff. `diagnostics()` суммирует эти длительности, но не измеряет полное wall time CLI. Чтение истории выполняется в память.
 
-## CLI выполнения и восстановления
+## Ручной разбор
+
+| Класс или метод | Вход | Выход |
+|---|---|---|
+| `TeacherDecision(...)` | `decision_id`, `report_id`, `teacher_id`, `outcome`, `rationale`, `created_at` | Неизменяемая запись решения; проверку пользовательского ввода выполняет `ReviewService` |
+| `decision.to_dict()` | Без аргументов | Новый словарь шести полей |
+| `ReviewService(repository)` | Открытый `ReliableRepository` | Сервис явного ручного разбора |
+| `service.add_decision(report_id, teacher_id, outcome, rationale)` | Существующий отчёт, преподаватель, допустимый исход и пояснение | Новый сохранённый `TeacherDecision` с UUID и временем UTC |
+| `service.list_decisions(report_id)` | ID существующего отчёта | Список решений в порядке добавления |
+| `service.student_view(report_id, student_id)` | ID отчёта и владельца сдачи | `{"report": ..., "feedback": [...]}`; чужой или отсутствующий отчёт — `JobError("not_found", ...)` |
+| `repository.get_report_by_id(report_id)` | ID отчёта, а не job | `AnalysisReport` либо `None` |
+| `repository.add_decision(...)` | Те же четыре поля, что у сервиса | Новое решение через `ReviewService` |
+| `repository.list_decisions(report_id)` | ID существующего отчёта | Все решения без перезаписи истории; отсутствующий отчёт — `not_found` |
+| `repository.student_view(report_id, student_id)` | ID отчёта и студента | Тот же проверенный ответ, что у сервиса |
+
+`report_id`, `teacher_id` и `outcome` должны быть непустыми строками. Допустимые исходы: `no_issue`, `needs_clarification`, `policy_violation`. `rationale` должен быть строкой; для `policy_violation` обязательна хотя бы одна непробельная позиция. Ошибки полей дают `configuration_error`, неизвестный отчёт — `not_found`. Каждый успешный вызов добавляет новое решение, включая повтор одинаковых аргументов.
+
+Анализатор не вызывает сервис решений; `score` не выбирает исход и не заполняет пояснение. Исходный отчёт остаётся неизменным. Студенческая история включает только `outcome`, `rationale`, `created_at`, без `teacher_id`; все пояснения считаются публичными для владельца работы. Проверка `student_id` — учебная проверка принадлежности, а не аутентификация локального пользователя.
+
+## CLI выполнения, восстановления и ручного разбора
 
 | Команда или функция | Вход | Выход |
 |---|---|---|
@@ -82,12 +101,15 @@
 | `recover --db PATH [--config PATH]` | База с журналом надёжных jobs; необязательные лимиты нового исполнителя | Итоговые `jobs`, `rejected`, `peak_running`, `diagnostics`; код 0/1/2 |
 | `diagnostics --db PATH [--output PATH]` | Существующая база, необязательный путь экспорта | JSON-сводка в stdout и при заданном пути в файле |
 | `events --db PATH [--output PATH]` | Существующая база, необязательный путь экспорта | JSON `{"events": [...]}` в stdout; при экспорте файл JSONL |
+| `decision --db PATH --report-id ID --teacher-id ID --outcome VALUE [--rationale TEXT]` | Поля явного решения преподавателя | JSON шести полей нового решения; код 0 при сохранении |
+| `decisions --db PATH --report-id ID` | ID существующего отчёта | JSON `{"decisions": [...]}` в порядке добавления; до ручного разбора список пуст |
+| `feedback --db PATH --report-id ID --student-id ID` | ID отчёта и владельца работы | JSON `report` и публичной `feedback`; код 2 и `not_found` для чужого/отсутствующего отчёта |
 | `load_settings(path)` | Необязательный путь JSON-конфигурации | Словарь `policy`, `seed`, `concurrency_limit`, `queue_limit` |
 | `await reliability_cli.execute(args, repository)` | Аргументы `run`/`recover` и открытый репозиторий | Словарь итогов после исполнения и очистки ресурсов |
 | `run_reliability_command(args)` | Разобранные аргументы | Код завершения и JSON stdout либо безопасный код ошибки stderr |
 | `scripts/build_lab4_data.py` | Без аргументов | Перезаписанные входные файлы `data/lab4` |
 | `scripts/verify_lab4_stage1.py` | Установленные пакеты; `--output`: папка протокола, по умолчанию `results/lab4/stage1` | `verification.json` в выбранной папке и сводка проверки |
-| `scripts/verify_lab4.py` | Установленные пакеты; `--output`: папка протокола, по умолчанию `results/lab4/stage2` | `verification.json` со смешанным пакетом, двумя crash-сценариями и экспортом диагностики |
+| `scripts/verify_lab4.py` | Установленные пакеты; `--output`: папка протокола, по умолчанию `results/lab4/stage3` | `verification.json` со смешанным пакетом, двумя crash-сценариями, экспортом, историей решений и обратной связью |
 
 `run` использует формат пакета ЛР3: обязательные `submission_id`, `analyzer_id`, `idempotency_key`; необязательные `config_version`, `timeout_seconds`, `behavior`, `delay_seconds`, `cpu_iterations`. Настройки записи имеют приоритет над аргументами запуска. `--plugins` разрешает установленный внешний пакет. `--batch` не совмещается с одиночными ID и `--analyzer`.
 
@@ -97,7 +119,7 @@
 
 `diagnostics` и `events` возвращают код 0 при успешном чтении независимо от наличия неуспешных jobs. Путь `--output` не может указывать на саму базу, её `-wal`, `-shm`, `-journal` или существующую жёсткую ссылку на них. Иначе возвращается `configuration_error`. При отсутствии БД выводится `source_unavailable`, новый файл базы не создаётся.
 
-Чтение результата выполняют прежние `status` и `report`, приём сдач — прежний `submit`. `analyze --db` отклоняется, если в БД остались незавершённые задания надёжного режима, и предлагает `recover`. Ручные решения и резервные копии относятся к следующим этапам и пока не добавлены.
+Чтение результата выполняют прежние `status` и `report`, приём сдач — прежний `submit`. `analyze --db` отклоняется, если в БД остались незавершённые задания надёжного режима, и предлагает `recover`. `report` принимает `job_id`, а `decision`, `decisions`, `feedback` — `report_id` из результата успешного анализа. При отсутствии `--rationale` используется пустая строка, что запрещено для `policy_violation`. Неизвестная база не создаётся командами ручного разбора. Backup/restore и релиз ещё не добавлены.
 
 ## Ошибающийся плагин
 
