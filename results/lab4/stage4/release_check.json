@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "check_kind": "automatic_clean_install",
+  "human_reproduction": "pending_separate_run",
+  "release_tag": "release-1.0",
+  "wheels": [
+    {
+      "file": "school_lab-1.3.0-py3-none-any.whl",
+      "distribution": "school-lab",
+      "version": "1.3.0",
+      "sha256": "d76582c8077bc9837ac52268e08d3396904d9f847f754fc1137387f5d88f2241"
+    },
+    {
+      "file": "school_declaration_plugin-1.0.0-py3-none-any.whl",
+      "distribution": "school-declaration-plugin",
+      "version": "1.0.0",
+      "sha256": "798bcc84a1f129d5312516945e38d218ce4844cf5746bcba5a8dcd41ab03d69c"
+    },
+    {
+      "file": "school_failing_plugin-1.0.0-py3-none-any.whl",
+      "distribution": "school-failing-plugin",
+      "version": "1.0.0",
+      "sha256": "4db43f749234161fef65d92d7bb521a89c46a9e06f65742886f293aba3136591"
+    }
+  ],
+  "installed": {
+    "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+    "prefix": "C:\\Users\\ilyal\\AppData\\Local\\Temp\\school-lab-release-7bdbc35o\\venv",
+    "modules": {
+      "school_lab": "C:\\Users\\ilyal\\AppData\\Local\\Temp\\school-lab-release-7bdbc35o\\venv\\Lib\\site-packages\\school_lab\\__init__.py",
+      "declaration_plugin": "C:\\Users\\ilyal\\AppData\\Local\\Temp\\school-lab-release-7bdbc35o\\venv\\Lib\\site-packages\\declaration_plugin\\__init__.py",
+      "failing_plugin": "C:\\Users\\ilyal\\AppData\\Local\\Temp\\school-lab-release-7bdbc35o\\venv\\Lib\\site-packages\\failing_plugin\\__init__.py"
+    },
+    "versions": {
+      "school-lab": "1.3.0",
+      "school-declaration-plugin": "1.0.0",
+      "school-failing-plugin": "1.0.0"
+    },
+    "entry_points": [
+      "external-declaration",
+      "faulty-permanent",
+      "faulty-transient"
+    ],
+    "controlled_failures": {
+      "faulty-permanent": "RuntimeError",
+      "faulty-transient": "ConnectionError"
+    },
+    "healthy_plugin_report_valid": true
+  },
+  "pip_check": "No broken requirements found.",
+  "cli_help": "usage: school-lab [-h]\n                  {import,analyze,compare,evaluate,benchmark,submit,status,report,jobs-benchmark,run,recover,diagnostics,events,decision,decisions,feedback,backup,restore} ...\n\nПриём сдач и анализ\n\npositional arguments:\n  {import,analyze,compare,evaluate,benchmark,submit,status,report,jobs-benchmark,run,recover,diagnostics,events,decision,decisions,feedback,backup,restore}\n    import              Импорт файла сдач\n    analyze             Анализ JSONL либо сохранённых сдач\n    compare             Сравнить код методом token или AST\n    evaluate            Настроить пороги и оценить token и AST\n    benchmark           Измерить время, память и профиль token/AST\n    submit              Сохранить сдачи JSONL в SQLite\n    status              Прочитать историю заданий\n    report              Прочитать сохранённый отчёт\n    jobs-benchmark      Сравнить последовательный режим, потоки и процессы\n    run                 Выполнить пакет с журналом и ограниченными повторами\n    recover             Продолжить незавершённые задания из SQLite\n    diagnostics         Прочитать обезличенную диагностику\n    events              Прочитать обезличенную диагностику\n    decision            Сохранить отдельное решение преподавателя\n    decisions           Прочитать историю решений или обратную связь\n    feedback            Прочитать историю решений или обратную связь\n    backup              Создать новую согласованную копию SQLite\n    restore             Восстановить SQLite в новый файл\n\noptions:\n  -h, --help            show this help message and exit\n",
+  "legacy_workflow": {
+    "job_id": "b65c7c55-2d9f-46b9-9dff-ff9dbc90eabd",
+    "report_id": "79ec055f-11ce-437f-8ae1-7f38bbd874a0",
+    "same_report_in_new_process": true,
+    "same_key_returns_same_job": true
+  },
+  "reliable_workflow": {
+    "mixed_plugin_jobs": [
+      {
+        "job_id": "c28c4921-3e0a-4876-bb7b-fc87210b8d1b",
+        "status": "succeeded",
+        "error_code": null,
+        "execution_attempts": 1,
+        "report_id": "140beeb3-37dd-49db-bda2-ad61f1d0826c"
+      },
+      {
+        "job_id": "c554623e-b68e-4b6e-84a0-1571ab3778d9",
+        "status": "failed",
+        "error_code": "adapter_error",
+        "execution_attempts": 1,
+        "report_id": null
+      },
+      {
+        "job_id": "fffd1094-812c-4d0d-b483-fc9c45828c0b",
+        "status": "failed",
+        "error_code": "dependency_unavailable",
+        "execution_attempts": 3,
+        "report_id": null
+      },
+      {
+        "job_id": "28471e74-1011-4320-9a8a-6374c77636ee",
+        "status": "failed",
+        "error_code": "invalid_source",
+        "execution_attempts": 1,
+        "report_id": null
+      }
+    ],
+    "repeated_batch_is_idempotent": true,
+    "retry_configuration": {
+      "max_attempts": 3,
+      "base_delay_seconds": 0.05,
+      "max_delay_seconds": 1.0,
+      "jitter_seconds": 0.02,
+      "seed": 42,
+      "concurrency_limit": 3,
+      "queue_limit": 20
+    },
+    "input_files_sha256": {
+      "assignments.json": "ca3422253aeb22a3ccf684c9070b7587413f38de4d0be4a82da6c48f8c556f2b",
+      "jobs.json": "092fa80ff3e9cf0614964518ae98f730228f0977a2e4dc434073f163ceb0ad17",
+      "retry.json": "717075a96b78b8fb68ae3d01d7aef90e2ada9e40b14f56c90f68a3913eb8932c",
+      "submissions.jsonl": "1fe6c9686869f720e189f8baa8d060fc0381d0e417b911cab0ac34c237723d91"
+    },
+    "analyzer_created_no_decision": true,
+    "decisions_preserved": [
+      {
+        "decision_id": "78419012-2bd7-469b-8d7a-3f86220b9a8d",
+        "report_id": "140beeb3-37dd-49db-bda2-ad61f1d0826c",
+        "teacher_id": "teacher-1",
+        "outcome": "needs_clarification",
+        "rationale": "Explain the solution during review.",
+        "created_at": "2026-12-11T17:57:18.637229+00:00"
+      },
+      {
+        "decision_id": "0dae02b9-fd57-4bb2-968d-fba74a4b51ae",
+        "report_id": "140beeb3-37dd-49db-bda2-ad61f1d0826c",
+        "teacher_id": "teacher-2",
+        "outcome": "no_issue",
+        "rationale": "The explanation was checked.",
+        "created_at": "2026-12-11T17:57:18.916590+00:00"
+      }
+    ],
+    "student_feedback_verified": true,
+    "crashes": {
+      "before_save": {
+        "job_id": "343906ac-8bfa-41ff-a72a-fc00887ea7ad",
+        "report_id": "6644cc9c-c692-41c6-ad01-60ec23877f23",
+        "execution_attempts": 2,
+        "canonical_report_preserved": true
+      },
+      "after_save": {
+        "job_id": "98b5b072-39cc-4b54-9657-5d328a855dbd",
+        "report_id": "955b91b7-4c90-4ddc-8d91-c5d72e04f9a1",
+        "execution_attempts": 1,
+        "canonical_report_preserved": true
+      }
+    },
+    "diagnostics": {
+      "status_counts": {
+        "pending": 0,
+        "running": 0,
+        "succeeded": 3,
+        "failed": 3,
+        "cancelled": 0
+      },
+      "attempts": 9,
+      "retries": 3,
+      "duration_ms": {
+        "total": 2439.734200015664,
+        "mean": 271.0815777795182
+      },
+      "completed_job_ids": [
+        "c28c4921-3e0a-4876-bb7b-fc87210b8d1b",
+        "c554623e-b68e-4b6e-84a0-1571ab3778d9",
+        "fffd1094-812c-4d0d-b483-fc9c45828c0b",
+        "28471e74-1011-4320-9a8a-6374c77636ee",
+        "343906ac-8bfa-41ff-a72a-fc00887ea7ad",
+        "98b5b072-39cc-4b54-9657-5d328a855dbd"
+      ],
+      "acknowledged_job_ids": [
+        "c28c4921-3e0a-4876-bb7b-fc87210b8d1b",
+        "343906ac-8bfa-41ff-a72a-fc00887ea7ad",
+        "98b5b072-39cc-4b54-9657-5d328a855dbd"
+      ],
+      "problems": [
+        {
+          "correlation_id": "ef2ce4fd-860c-40fa-92a5-096c6ccc9b32",
+          "job_id": "c554623e-b68e-4b6e-84a0-1571ab3778d9",
+          "attempt_no": 1,
+          "status": "failed",
+          "duration_ms": 325.28959959745407,
+          "error_code": "adapter_error",
+          "analyzer_version": "1.0"
+        },
+        {
+          "correlation_id": "ef2ce4fd-860c-40fa-92a5-096c6ccc9b32",
+          "job_id": "c554623e-b68e-4b6e-84a0-1571ab3778d9",
+          "attempt_no": 1,
+          "status": "failed",
+          "duration_ms": 0.0,
+          "error_code": "adapter_error",
+          "analyzer_version": "1.0"
+        },
+        {
+          "correlation_id": "419adde3-b46f-4145-8111-1624a51a8e7b",
+          "job_id": "fffd1094-812c-4d0d-b483-fc9c45828c0b",
+          "attempt_no": 1,
+          "status": "failed",
+          "duration_ms": 319.0407995134592,
+          "error_code": "dependency_unavailable",
+          "analyzer_version": "1.0"
+        },
+        {
+          "correlation_id": "caec76aa-201b-466d-8639-a26c16d25b24",
+          "job_id": "28471e74-1011-4320-9a8a-6374c77636ee",
+          "attempt_no": 1,
+          "status": "failed",
+          "duration_ms": 304.77260053157806,
+          "error_code": "invalid_source",
+          "analyzer_version": "1.1"
+        },
+        {
+          "correlation_id": "caec76aa-201b-466d-8639-a26c16d25b24",
+          "job_id": "28471e74-1011-4320-9a8a-6374c77636ee",
+          "attempt_no": 1,
+          "status": "failed",
+          "duration_ms": 0.0,
+          "error_code": "invalid_source",
+          "analyzer_version": "1.1"
+        },
+        {
+          "correlation_id": "419adde3-b46f-4145-8111-1624a51a8e7b",
+          "job_id": "fffd1094-812c-4d0d-b483-fc9c45828c0b",
+          "attempt_no": 2,
+          "status": "failed",
+          "duration_ms": 297.8469990193844,
+          "error_code": "dependency_unavailable",
+          "analyzer_version": "1.0"
+        },
+        {
+          "correlation_id": "419adde3-b46f-4145-8111-1624a51a8e7b",
+          "job_id": "fffd1094-812c-4d0d-b483-fc9c45828c0b",
+          "attempt_no": 3,
+          "status": "failed",
+          "duration_ms": 263.026500120759,
+          "error_code": "dependency_unavailable",
+          "analyzer_version": "1.0"
+        },
+        {
+          "correlation_id": "419adde3-b46f-4145-8111-1624a51a8e7b",
+          "job_id": "fffd1094-812c-4d0d-b483-fc9c45828c0b",
+          "attempt_no": 3,
+          "status": "failed",
+          "duration_ms": 0.0,
+          "error_code": "dependency_unavailable",
+          "analyzer_version": "1.0"
+        },
+        {
+          "correlation_id": "87b7f692-0b47-40c3-8bae-501486f1f9f5",
+          "job_id": "343906ac-8bfa-41ff-a72a-fc00887ea7ad",
+          "attempt_no": 1,
+          "status": "interrupted",
+          "duration_ms": 0.0,
+          "error_code": "interrupted",
+          "analyzer_version": "1.1"
+        }
+      ]
+    },
+    "event_count": 36,
+    "event_fields_verified": true,
+    "backup_restore_preserves_history": true
+  },
+  "isolation": {
+    "editable": false,
+    "system_site_packages": false,
+    "source_directory_is_cwd": false,
+    "pythonpath_used": false,
+    "network_required": false,
+    "temporary_environment_removed": true
+  }
+}

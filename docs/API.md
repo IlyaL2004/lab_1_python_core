@@ -1,6 +1,6 @@
 ﻿# Входные и выходные данные
 
-ЛР4 добавляет надёжное выполнение, восстановление, диагностику и ручной разбор к существующим интерфейсам ЛР1–3. Их полное описание сохранено в [lab3/API.md](lab3/API.md). `Submission`, `AnalysisContext`, `AnalysisReport` и `AnalysisJob` имеют прежние форматы; решение преподавателя хранится отдельной моделью `TeacherDecision`. Версия пакета — 1.2.0; `Submission.schema_version` — 1.
+ЛР4 добавляет надёжное выполнение, восстановление, диагностику, ручной разбор и резервное копирование к существующим интерфейсам ЛР1–3. Их полное описание сохранено в [lab3/API.md](lab3/API.md). `Submission`, `AnalysisContext`, `AnalysisReport` и `AnalysisJob` имеют прежние форматы; решение преподавателя хранится отдельной моделью `TeacherDecision`. Версия пакета — 1.3.0; `Submission.schema_version` — 1.
 
 ## Политика повторов и ошибки
 
@@ -104,12 +104,14 @@
 | `decision --db PATH --report-id ID --teacher-id ID --outcome VALUE [--rationale TEXT]` | Поля явного решения преподавателя | JSON шести полей нового решения; код 0 при сохранении |
 | `decisions --db PATH --report-id ID` | ID существующего отчёта | JSON `{"decisions": [...]}` в порядке добавления; до ручного разбора список пуст |
 | `feedback --db PATH --report-id ID --student-id ID` | ID отчёта и владельца работы | JSON `report` и публичной `feedback`; код 2 и `not_found` для чужого/отсутствующего отчёта |
+| `backup --db PATH --output PATH` | Существующая база и новый файл назначения | JSON `source`, `destination`, `integrity="ok"`; код 0 при успехе |
+| `restore --backup PATH --db PATH` | Существующая резервная копия и новый путь базы | Тот же формат результата; существующая база не заменяется |
 | `load_settings(path)` | Необязательный путь JSON-конфигурации | Словарь `policy`, `seed`, `concurrency_limit`, `queue_limit` |
 | `await reliability_cli.execute(args, repository)` | Аргументы `run`/`recover` и открытый репозиторий | Словарь итогов после исполнения и очистки ресурсов |
 | `run_reliability_command(args)` | Разобранные аргументы | Код завершения и JSON stdout либо безопасный код ошибки stderr |
 | `scripts/build_lab4_data.py` | Без аргументов | Перезаписанные входные файлы `data/lab4` |
 | `scripts/verify_lab4_stage1.py` | Установленные пакеты; `--output`: папка протокола, по умолчанию `results/lab4/stage1` | `verification.json` в выбранной папке и сводка проверки |
-| `scripts/verify_lab4.py` | Установленные пакеты; `--output`: папка протокола, по умолчанию `results/lab4/stage3` | `verification.json` со смешанным пакетом, двумя crash-сценариями, экспортом, историей решений и обратной связью |
+| `scripts/verify_lab4.py` | Установленные пакеты; `--output`: папка протокола, по умолчанию `results/lab4/stage4` | `verification.json` со смешанным пакетом, двумя crash-сценариями, экспортом, решениями, обратной связью и backup/restore |
 
 `run` использует формат пакета ЛР3: обязательные `submission_id`, `analyzer_id`, `idempotency_key`; необязательные `config_version`, `timeout_seconds`, `behavior`, `delay_seconds`, `cpu_iterations`. Настройки записи имеют приоритет над аргументами запуска. `--plugins` разрешает установленный внешний пакет. `--batch` не совмещается с одиночными ID и `--analyzer`.
 
@@ -119,7 +121,24 @@
 
 `diagnostics` и `events` возвращают код 0 при успешном чтении независимо от наличия неуспешных jobs. Путь `--output` не может указывать на саму базу, её `-wal`, `-shm`, `-journal` или существующую жёсткую ссылку на них. Иначе возвращается `configuration_error`. При отсутствии БД выводится `source_unavailable`, новый файл базы не создаётся.
 
-Чтение результата выполняют прежние `status` и `report`, приём сдач — прежний `submit`. `analyze --db` отклоняется, если в БД остались незавершённые задания надёжного режима, и предлагает `recover`. `report` принимает `job_id`, а `decision`, `decisions`, `feedback` — `report_id` из результата успешного анализа. При отсутствии `--rationale` используется пустая строка, что запрещено для `policy_violation`. Неизвестная база не создаётся командами ручного разбора. Backup/restore и релиз ещё не добавлены.
+Чтение результата выполняют прежние `status` и `report`, приём сдач — прежний `submit`. `analyze --db` отклоняется, если в БД остались незавершённые задания надёжного режима, и предлагает `recover`. `report` принимает `job_id`, а `decision`, `decisions`, `feedback` — `report_id` из результата успешного анализа. При отсутствии `--rationale` используется пустая строка, что запрещено для `policy_violation`. Неизвестная база не создаётся командами ручного разбора.
+
+## Резервное копирование и релиз
+
+| Функция или скрипт | Вход | Выход |
+|---|---|---|
+| `backup_database(source, destination)` | Путь существующей SQLite-базы и новый путь назначения | Словарь абсолютных путей `source`, `destination` и `integrity="ok"`; файл согласованной копии |
+| `build_release(output_dir)` | Каталог сборки | Три wheel и `release_manifest.json`; возвращается словарь манифеста |
+| `file_hash(path)` | Файл | SHA-256; чтение блоками по 64 КиБ |
+| `wheel_identity(path)` | Wheel | Кортеж `(distribution_name, version)` из METADATA |
+| `check_release(dist, output)` | Каталог wheel с манифестом и путь протокола | Словарь проверки чистой установки и JSON-файл; ошибка при нарушении проверки |
+| `scripts/build_release.py` | `--output`, по умолчанию `dist` | JSON манифеста в stdout и файлы сборки |
+| `scripts/check_release.py` | `--dist`, по умолчанию `dist`; `--output`, по умолчанию `results/lab4/stage4/release_check.json` | Краткий JSON stdout и подробный протокол установки |
+| `scripts/measure_lab4.py` | `--repeats` от 3, по умолчанию 3; `--output`, по умолчанию `results/lab4/stage4/failure_measurements.json` | Время каждого запуска, throughput, статусы, повторы, медианы, параметры и среда |
+
+`backup_database()` читает источник в режиме `mode=ro`, использует SQLite Backup API и проверяет копию через `PRAGMA quick_check`. Подтверждённые записи из WAL входят в снимок. Назначение создаётся исключительно как новый файл: совпадение с источником и существующее назначение вызывают `FileExistsError`. Пути служебных файлов источника (`-wal`, `-shm`, `-journal`) отклоняются. При сбое удаляется только созданный незавершённый файл копии. `restore` вызывает ту же функцию с копией в качестве источника; автоматической замены рабочей базы нет.
+
+Сборка использует установленный `setuptools`, без скачивания зависимостей. `check_release()` проверяет имена, версии и хеши wheel, устанавливает их без editable в изолированный venv вне исходников и запускает оба плагина и сценарии CLI. В протоколе `human_reproduction="pending_separate_run"`: автоматическая проверка не подтверждает обязательный запуск другим человеком. Инструкция и шаблон протокола — в [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 
 ## Ошибающийся плагин
 
@@ -130,4 +149,4 @@
 | `PermanentFailureAnalyzer` | `Submission`, `AnalysisContext` | Управляемый `RuntimeError`, классифицируемый как permanent |
 | `TransientFailureAnalyzer` | `Submission`, `AnalysisContext` | Управляемый `ConnectionError`, классифицируемый как transient |
 
-Плагин демонстрирует сбои без обращения к сети и не изменяет входную сдачу. Это учебная зависимость для смешанного пакета и контрактных тестов.
+Плагин демонстрирует сбои без обращения к сети и не изменяет входную сдачу. Это учебная зависимость для смешанного пакета и контрактных тестов. Полный контракт и подключение отдельного пакета описаны в [PLUGIN_API.md](PLUGIN_API.md).

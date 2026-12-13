@@ -1,4 +1,4 @@
-"""Проверить выполнение, восстановление и ручной разбор отчёта преподавателем."""
+"""Проверить выполнение, восстановление, ручной разбор и резервную копию SQLite."""
 
 import argparse
 import json
@@ -66,7 +66,7 @@ def crash_case(directory: Path, point: str) -> dict:
 
 
 def verify(directory: Path) -> dict:
-    """Вход: временная папка; выход: протокол выполнения, восстановления и решений."""
+    """Вход: временная папка; выход: протокол полного сценария, включая backup/restore."""
     database = directory / "demo.sqlite3"
     submitted = invoke("submit", DATA / "submissions.jsonl", "--db", database)
     assert len(submitted["accepted"]) == 4 and not submitted["errors"]
@@ -118,8 +118,19 @@ def verify(directory: Path) -> dict:
                   "--student-id", "another-student", expected=2)["code"] == "not_found"
     invoke("recover", "--db", database, expected=1)
     assert invoke("decisions", "--db", database, "--report-id", report_id)["decisions"] == history
+    backup = directory / "backup.sqlite3"
+    restored = directory / "restored.sqlite3"
+    assert invoke("backup", "--db", database, "--output", backup)["integrity"] == "ok"
+    assert invoke("restore", "--backup", backup, "--db", restored)["integrity"] == "ok"
+    assert invoke("report", batch["jobs"][0]["job_id"], "--db", restored) == report
+    assert invoke("decisions", "--db", restored, "--report-id", report_id)["decisions"] == history
+    assert invoke("feedback", "--db", restored, "--report-id", report_id,
+                  "--student-id", "demo-student-001") == feedback
+    assert invoke("events", "--db", restored)["events"] == events
+    assert invoke("diagnostics", "--db", restored) == diagnostics
+    assert invoke("backup", "--db", database, "--output", backup, expected=2)["code"] == "source_unavailable"
     return {
-        "schema_version": 1, "stage": "lab4-stage3", "passed": True, "synthetic_data": True,
+        "schema_version": 1, "stage": "lab4-stage4", "passed": True, "synthetic_data": True,
         "environment": {"python": sys.version, "platform": platform.platform(),
                         "school_lab": version("school-lab"), "failing_plugin": version("school-failing-plugin")},
         "config": json.loads((DATA / "retry.json").read_text(encoding="utf-8")),
@@ -129,6 +140,9 @@ def verify(directory: Path) -> dict:
         "teacher_history": history, "student_feedback": feedback["feedback"],
         "report_unchanged_by_decisions": True, "student_owner_check": True,
         "recovery_preserves_teacher_history": True,
+        "backup_restore_preserves_report_and_decisions": True,
+        "backup_restore_preserves_feedback_and_journal": True,
+        "existing_backup_not_overwritten": True,
         "events": events, "diagnostics": diagnostics,
         "crashes": [crash_case(directory, point) for point in ("before_save", "after_save")],
         "data_sha256": {path.name: sha256(path.read_bytes()).hexdigest()
@@ -141,7 +155,7 @@ def verify(directory: Path) -> dict:
 def main() -> None:
     """Вход: --output, папка протокола; выход: verification.json и краткий JSON stdout."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("results/lab4/stage3"))
+    parser.add_argument("--output", type=Path, default=Path("results/lab4/stage4"))
     args = parser.parse_args()
     with TemporaryDirectory(prefix="school-lab4-verification-") as temporary:
         result = verify(Path(temporary))
@@ -149,7 +163,8 @@ def main() -> None:
     (args.output / "verification.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
     )
-    print(json.dumps({"passed": True, "jobs": 4, "crashes": 2, "teacher_decisions": 2}))
+    print(json.dumps({"passed": True, "jobs": 4, "crashes": 2, "teacher_decisions": 2,
+                      "backup_restore": True}))
 
 
 if __name__ == "__main__":

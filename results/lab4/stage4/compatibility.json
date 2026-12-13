@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "stage": "lab4-stage4",
+  "passed": true,
+  "scope": "automated_verification",
+  "package_version": "1.3.0",
+  "tests": {
+    "passed": 887,
+    "failed": 0,
+    "skipped": 0,
+    "wall_seconds": 206.13,
+    "prior_labs": 746,
+    "lab4_by_stage": [
+      87,
+      28,
+      15,
+      11
+    ],
+    "output": "tests.txt"
+  },
+  "lab2": {
+    "passed": true,
+    "seed": 42,
+    "baseline": "results/lab2/stage6",
+    "identical_files": {
+      "metrics.json": true,
+      "pair_results.jsonl": true,
+      "error_analysis.json": true
+    },
+    "sha256": {
+      "metrics.json": "896747a3d6f19e0d0d72112d974fbe55b7b2480796c7ad11c85111580c365d70",
+      "pair_results.jsonl": "c3b4486d88de9976b70ec61f86cf8888eb967b312f004b9968baa9799bdaec6f",
+      "error_analysis.json": "6f86ca2c17a95cdcb32de2228efe8820ba9547d3275f078f49b0ad061528011b"
+    }
+  },
+  "lab3": {
+    "baseline": "results/lab3/execution_benchmark.json",
+    "same_workload": true,
+    "same_semantic_results": true,
+    "semantic_sha256": {
+      "io_delay": "566cca88185cc0c64c70e2af549a88964552a875075a601b7a0ffa5e93bfb8de",
+      "cpu_ast": "ce41e042a97cdced5aed92570060a9b496754de8a5ec13a37025910ddb674290"
+    },
+    "all_runs_without_errors": true,
+    "output": "execution_benchmark.json"
+  },
+  "lab4": {
+    "verification_passed": true,
+    "backup_restore_preserves_report_and_decisions": true,
+    "backup_restore_preserves_feedback_and_journal": true,
+    "existing_backup_not_overwritten": true,
+    "failure_measurement_repeats": 3
+  },
+  "release": {
+    "clean_install_passed": true,
+    "check_kind": "automatic_clean_install",
+    "wheels": [
+      {
+        "file": "school_lab-1.3.0-py3-none-any.whl",
+        "distribution": "school-lab",
+        "version": "1.3.0",
+        "sha256": "d76582c8077bc9837ac52268e08d3396904d9f847f754fc1137387f5d88f2241"
+      },
+      {
+        "file": "school_declaration_plugin-1.0.0-py3-none-any.whl",
+        "distribution": "school-declaration-plugin",
+        "version": "1.0.0",
+        "sha256": "798bcc84a1f129d5312516945e38d218ce4844cf5746bcba5a8dcd41ab03d69c"
+      },
+      {
+        "file": "school_failing_plugin-1.0.0-py3-none-any.whl",
+        "distribution": "school-failing-plugin",
+        "version": "1.0.0",
+        "sha256": "4db43f749234161fef65d92d7bb521a89c46a9e06f65742886f293aba3136591"
+      }
+    ],
+    "wheel_python_files_match_sources": true,
+    "packaged_python_files_checked": 37,
+    "manifest_sources_match": true,
+    "verification_sources_match": true,
+    "isolation": {
+      "editable": false,
+      "system_site_packages": false,
+      "source_directory_is_cwd": false,
+      "pythonpath_used": false,
+      "network_required": false,
+      "temporary_environment_removed": true
+    }
+  },
+  "preservation": {
+    "baseline_head": "0204f64ee551d22a834bce59433c6e640f93c278",
+    "tracked_files_checked": 183,
+    "changed_tracked_files": [
+      "README.md",
+      "REPORT.md",
+      "docs/API.md",
+      "docs/DATA_MODEL.md",
+      "plugins/failing/pyproject.toml",
+      "pyproject.toml",
+      "scripts/verify_lab4.py",
+      "src/school_lab/__init__.py",
+      "src/school_lab/reliability_cli.py",
+      "tests/test_reliability_cli.py"
+    ],
+    "unexpected_changes": [],
+    "reference_files_checked": 125,
+    "reference_changes": [],
+    "ai_usage_unchanged": true,
+    "prior_lab_test_files_checked": 29,
+    "prior_lab_test_changes": [],
+    "existing_reliability_test_bodies_preserved": true,
+    "historical_results_unchanged": true,
+    "archived_docs_unchanged": true,
+    "data_unchanged": true,
+    "preexisting_dirty_files_preserved": true,
+    "head_unchanged": true,
+    "index_unchanged": true,
+    "tags_unchanged": true
+  },
+  "source_files_sha256": {
+    "__init__.py": "60638532038e1a790e8c3a396fc6563bb4112f5b491d6424f2287f7e619affc9",
+    "analyzers.py": "e18939d88d1d099edd348e8e47a7d4819128ee3e09e6a70f55d85c279e8e78d6",
+    "application.py": "3a9717a244f36512f1dd2cc6db63c45e860d6fcd8ca0971f858f8750fc1fc980",
+    "benchmarking.py": "e894c0fb1b4f1a87c51515bbad6ec74760ed407837fed330aaefe5cec4625a5b",
+    "cli.py": "93247c1f14b7fd439b300da2c58d2438f8dbce1494b07dd61e0438ab62993901",
+    "comparison_cli.py": "d6db6dc7cbd92f25db7a7ee97fa6998fa2bc6d818f0908cfb2226309d68b00c6",
+    "errors.py": "2ca57f323b9f3baaa2ade08c1f25351319425d31515f66f8ed7c211f9f0ad80c",
+    "evaluation.py": "6a20a589af60ea4cde41704a9ade80c64eeeaf31b296389c7611b374783bcc41",
+    "experiments.py": "89de75a0a6cf07f5a3e5e0c85ca8dacdb9a8d84d5bef5e1c136769ca0edaeec8",
+    "features.py": "8a847f60f39449a30735baf4e43fdc56536f0e5e7fecb2e65a13c1e77e315fc4",
+    "hashing.py": "00f557e4055a0c5dfa825e4e53a9942c8d41351d3fad883eb9078a378f972658",
+    "job_adapters.py": "0ca702de88f08e0e121b38c47127ab282bef61af52112a1a142ad16dfe9391e4",
+    "job_benchmarking.py": "b7f46a2b54873c64b7ffee9111e3d3686f8431eeea32431ffb7d80ff55014a22",
+    "job_cli.py": "fd93cf9b527373c49d4d2d157c2ba384e09f5c2ef95a45b496f7523ac1fdba2f",
+    "job_executor.py": "da2adcc182c9b872b780c087ee49efe00a032101ac14b0c20dcf9c007bcf598a",
+    "job_models.py": "deb3d5ef8bd3a6c0353df6ac10b1df2c8ca18deea4e7bc1ba0ef4505c35e2d44",
+    "job_repository.py": "dda9a189f29057f163779583de15c7a7f5aa01dc037a3963f726ef9e23d809bf",
+    "models.py": "9074b3dc65d31ac3929698ecc7d0b3da8c15df24d240134c2a5af9641620473f",
+    "parsing.py": "c6eab3ad44004e92f912533d5748d7fb58016ba55395b0bcc14613d50df0f4f0",
+    "pipeline.py": "bc27a8ac9d547880c56e4757574d4691650fd412c7619152123515e58a857077",
+    "plugins.py": "50802336288b77569cd4fac24dff9cf2fcbd74cc5ee466a009865ac0ebf67b7a",
+    "reliability.py": "c8d36a97eb9b1ecf94428e40f2673668ae7085e5a54c5c23482f0237227958a1",
+    "reliability_adapter.py": "0c557cee9671c707f3dac28be8f4eae59dfe9f18ad74a64ebb683b8801fab87e",
+    "reliability_cli.py": "71cc6faa663be4c9e5a5e3d124b497d63927dc064eeb606f43ca7158c7d215ac",
+    "reliability_repository.py": "d23f003beb81451d2df45cdacaaf051c630aec15cc6ecab3f738205ddd2de606",
+    "reports.py": "601588d6ccb372191d7225e1fd0d7ef3f34c453796455605935c77eba63abeb2",
+    "repositories.py": "1482e2437003723a26d04afce6a18c8e8802dddb8e1430a13d5b7355069894c7",
+    "review.py": "d516ddcb0ae8d12ab42f04f6c2bc7321e934685ed2771e584f94ca559e5f109d",
+    "services.py": "50c91e1d1310e28abaa63f4505e66970a6ee1e349c46bf64337d34501952288d",
+    "similarity.py": "5c96046dd393df4d101a0575fdf7806ab3c0f8be30e4b168f1584130df96fa4b",
+    "similarity_models.py": "e5b3251ecbb4ae4bf2748f509b44af25eb34cb576ec3128c0a8dc7e0bb990408",
+    "source_text.py": "bed95217cef19e41f46eb93c02f5110442782b3d698721914a31fa604aeaa8e4",
+    "sources.py": "34dfa945e7857711abb3ef400fe71b11ad4b8bb05481f404de0c76b1a6282f48",
+    "sqlite_backup.py": "4a06f05b78ebf67d952ed5dde3dc58636b32d5bc21a05f09cf1c92e208446e1b",
+    "timing.py": "ac2bc494fc3973c70aadae7cb83be0eb9ae8da901eb2d28d2a5acf210b43d2fc"
+  },
+  "artifact_sha256": {
+    "execution_benchmark.json": "f40fd84a997ba0e254236d23368308b5d0d08f181717d4e70ca8e8a927a04c50",
+    "failure_measurements.json": "7a001824f9f9c80699ba54ee18223df73b3371c427798ec569bca5508d43f0bc",
+    "lab2_regression.json": "cfb9443ae52851cae37d21118384b0e842fea90aed61cdf3eca291e422eefd2c",
+    "release_check.json": "c53415a61906c401a3e89f089eb062175c09ad3d3ba183638744887920a8a106",
+    "tests.txt": "dce1e87345359a8a852644c656d3afe99374c1d88615d7ba8353d1a4cf4c43ca",
+    "verification.json": "231d1a974b2817d8873882ef6560d594331de4cab92cea4c83b00d978bb05f7a"
+  },
+  "remaining_handoff_steps": {
+    "human_reproduction": "pending_separate_run",
+    "release_tags": "not_created_in_this_stage"
+  },
+  "git_mutations_performed": false
+}

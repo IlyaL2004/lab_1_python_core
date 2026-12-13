@@ -1,9 +1,10 @@
-"""Надёжный CLI: выполнение, восстановление, диагностика и ручной разбор."""
+"""Надёжный CLI: выполнение, восстановление, ручной разбор и копии SQLite."""
 
 import json
 import os
 from pathlib import Path
 import runpy
+import sqlite3
 import subprocess
 import sys
 
@@ -17,6 +18,7 @@ from school_lab.parsing import parse_submission
 from school_lab.reliability import RetryPolicy
 from school_lab.reliability_repository import EVENT_FIELDS, ReliableRepository
 from school_lab.reports import AnalysisContext
+from school_lab.sqlite_backup import backup_database
 
 
 DATA = Path(__file__).resolve().parents[1] / "data/lab4"
@@ -309,3 +311,108 @@ def test_review_commands_reject_unknown_report_without_adding_decisions(argument
     assert not captured.out and json.loads(captured.err) == {"code": "not_found"}
     with ReliableRepository(database) as repository:
         assert repository.connection.execute("SELECT count(*) FROM teacher_decisions").fetchone()[0] == 0
+
+
+def test_backup_includes_committed_wal_and_refuses_overwrite(temp_dir):
+    source, backup = temp_dir / "source.sqlite3", temp_dir / "backup.sqlite3"
+    with sqlite3.connect(source) as connection:
+        connection.execute("PRAGMA journal_mode=WAL")
+        connection.execute("CREATE TABLE example(value TEXT)")
+        connection.execute("INSERT INTO example VALUES ('kept')")
+        connection.commit()
+        assert backup_database(source, backup)["integrity"] == "ok"
+    connection.close()
+    with sqlite3.connect(backup) as copied:
+        assert copied.execute("SELECT value FROM example").fetchone()[0] == "kept"
+    copied.close()
+    previous = backup.read_bytes()
+    with pytest.raises(FileExistsError):
+        backup_database(source, backup)
+    assert backup.read_bytes() == previous
+
+
+@pytest.mark.parametrize("journal_mode", ["DELETE", "WAL"])
+@pytest.mark.parametrize("suffix", ["-wal", "-shm", "-journal"])
+def test_backup_refuses_source_sidecar(temp_dir, journal_mode, suffix):
+    """Новая копия не занимает служебный путь, который SQLite изменит или удалит."""
+    source = temp_dir / "source.sqlite3"
+    with sqlite3.connect(source) as connection:
+        connection.execute(f"PRAGMA journal_mode={journal_mode}")
+        connection.execute("CREATE TABLE example(value TEXT)")
+        connection.execute("INSERT INTO example VALUES ('kept')")
+        connection.commit()
+    connection.close()
+    destination = Path(str(source) + suffix)
+    original = source.read_bytes()
+    assert not destination.exists()
+
+    with pytest.raises(ValueError, match="служебного файла"):
+        backup_database(source, destination)
+
+    assert not destination.exists()
+    assert source.read_bytes() == original
+    with sqlite3.connect(source) as reopened:
+        assert reopened.execute("PRAGMA quick_check").fetchone()[0] == "ok"
+        assert reopened.execute("SELECT value FROM example").fetchall() == [("kept",)]
+    reopened.close()
+    assert source.read_bytes() == original
+    assert not destination.exists()
+
+
+def test_cli_backup_restore_preserves_report_decisions_and_execution_history(temp_dir):
+    """Копия и восстановленная БД читаются новым процессом без потери истории."""
+    database = temp_dir / "source.sqlite3"
+    backup, restored = temp_dir / "backup.sqlite3", temp_dir / "restored.sqlite3"
+    code, submitted = invoke("submit", DATA / "submissions.jsonl", "--db", database)
+    assert code == 0 and len(submitted["accepted"]) == 4
+    code, result = invoke("run", "--db", database, "--assignments", DATA / "assignments.json",
+                          "--submission", "release-001", "--idempotency-key", "backup-request")
+    assert code == 0
+    job_id, report_id = result["jobs"][0]["job_id"], result["jobs"][0]["report_id"]
+    for teacher, outcome in (("teacher-1", "needs_clarification"), ("teacher-2", "no_issue")):
+        assert invoke("decision", "--db", database, "--report-id", report_id,
+                      "--teacher-id", teacher, "--outcome", outcome, "--rationale", "Reviewed")[0] == 0
+    original_report = invoke("report", job_id, "--db", database)
+    original_history = invoke("decisions", "--db", database, "--report-id", report_id)
+    original_events = invoke("events", "--db", database)
+    original_diagnostics = invoke("diagnostics", "--db", database)
+    original_status = invoke("status", "--db", database)
+    code, result = invoke("backup", "--db", database, "--output", backup)
+    assert code == 0 and result["integrity"] == "ok"
+    code, result = invoke("restore", "--backup", backup, "--db", restored)
+    assert code == 0 and result["integrity"] == "ok"
+    assert invoke("report", job_id, "--db", restored) == original_report
+    assert invoke("decisions", "--db", restored, "--report-id", report_id) == original_history
+    assert invoke("events", "--db", restored) == original_events
+    assert invoke("diagnostics", "--db", restored) == original_diagnostics
+    assert invoke("status", "--db", restored) == original_status
+    assert invoke("feedback", "--db", restored, "--report-id", report_id,
+                  "--student-id", "demo-student-001") == invoke(
+                      "feedback", "--db", database, "--report-id", report_id,
+                      "--student-id", "demo-student-001")
+    original_backup, original_restored = backup.read_bytes(), restored.read_bytes()
+    assert invoke("backup", "--db", database, "--output", backup) == (2, {"code": "source_unavailable"})
+    assert invoke("restore", "--backup", backup, "--db", restored) == (2, {"code": "source_unavailable"})
+    assert backup.read_bytes() == original_backup and restored.read_bytes() == original_restored
+
+
+@pytest.mark.parametrize("command", ["backup", "restore"])
+def test_backup_commands_reject_missing_source_without_creating_destination(command, temp_dir, capsys):
+    missing, output = temp_dir / "missing.sqlite3", temp_dir / "copy.sqlite3"
+    arguments = (["backup", "--db", str(missing), "--output", str(output)] if command == "backup"
+                 else ["restore", "--backup", str(missing), "--db", str(output)])
+    assert main(arguments) == 2
+    captured = capsys.readouterr()
+    assert not captured.out and json.loads(captured.err) == {"code": "source_unavailable"}
+    assert not missing.exists() and not output.exists()
+
+
+def test_backup_invalid_database_removes_incomplete_destination(temp_dir):
+    """Ошибка чтения оставляет исходник прежним и не оставляет ложную копию."""
+    source, destination = temp_dir / "invalid.sqlite3", temp_dir / "copy.sqlite3"
+    source.write_bytes(b"This is not a SQLite database")
+    original = source.read_bytes()
+    with pytest.raises(sqlite3.DatabaseError):
+        backup_database(source, destination)
+    assert source.read_bytes() == original
+    assert not destination.exists()

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "school-lab"
-version = "1.2.0"
-description = "ЛР 1–3: приём, сходство, ограниченное выполнение и SQLite, Python Core"
+version = "1.3.0"
+description = "ЛР 1–4: анализ, надёжное выполнение, ручной разбор и релиз, Python Core"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []

@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "seed": 42,
+  "baseline": "results/lab2/stage6",
+  "identical_files": {
+    "metrics.json": true,
+    "pair_results.jsonl": true,
+    "error_analysis.json": true
+  },
+  "sha256": {
+    "metrics.json": "896747a3d6f19e0d0d72112d974fbe55b7b2480796c7ad11c85111580c365d70",
+    "pair_results.jsonl": "c3b4486d88de9976b70ec61f86cf8888eb967b312f004b9968baa9799bdaec6f",
+    "error_analysis.json": "6f86ca2c17a95cdcb32de2228efe8820ba9547d3275f078f49b0ad061528011b"
+  }
+}

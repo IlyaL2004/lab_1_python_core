@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "environment": {
+    "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "model": "Four synthetic jobs: success, permanent plugin, unavailable plugin, invalid syntax",
+  "measurement": "run CLI wall time including process startup, backoff and SQLite; submit excluded",
+  "settings": {
+    "max_attempts": 3,
+    "base_delay_seconds": 0.05,
+    "max_delay_seconds": 1.0,
+    "jitter_seconds": 0.02,
+    "seed": 42,
+    "concurrency_limit": 3,
+    "queue_limit": 20
+  },
+  "input_sha256": {
+    "assignments.json": "ca3422253aeb22a3ccf684c9070b7587413f38de4d0be4a82da6c48f8c556f2b",
+    "jobs.json": "092fa80ff3e9cf0614964518ae98f730228f0977a2e4dc434073f163ceb0ad17",
+    "retry.json": "717075a96b78b8fb68ae3d01d7aef90e2ada9e40b14f56c90f68a3913eb8932c",
+    "submissions.jsonl": "1fe6c9686869f720e189f8baa8d060fc0381d0e417b911cab0ac34c237723d91"
+  },
+  "runs": [
+    {
+      "wall_seconds": 1.4853490013629198,
+      "throughput": 2.692969797892413,
+      "statuses": [
+        "succeeded",
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "execution_attempts": [
+        1,
+        1,
+        3,
+        1
+      ],
+      "error_codes": [
+        null,
+        "adapter_error",
+        "dependency_unavailable",
+        "invalid_source"
+      ],
+      "peak_running": 3,
+      "retries": 2
+    },
+    {
+      "wall_seconds": 1.4438487999141216,
+      "throughput": 2.770373186055157,
+      "statuses": [
+        "succeeded",
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "execution_attempts": [
+        1,
+        1,
+        3,
+        1
+      ],
+      "error_codes": [
+        null,
+        "adapter_error",
+        "dependency_unavailable",
+        "invalid_source"
+      ],
+      "peak_running": 3,
+      "retries": 2
+    },
+    {
+      "wall_seconds": 1.407031999900937,
+      "throughput": 2.8428635598064735,
+      "statuses": [
+        "succeeded",
+        "failed",
+        "failed",
+        "failed"
+      ],
+      "execution_attempts": [
+        1,
+        1,
+        3,
+        1
+      ],
+      "error_codes": [
+        null,
+        "adapter_error",
+        "dependency_unavailable",
+        "invalid_source"
+      ],
+      "peak_running": 3,
+      "retries": 2
+    }
+  ],
+  "wall_seconds_median": 1.4438487999141216,
+  "throughput_median": 2.770373186055157
+}
